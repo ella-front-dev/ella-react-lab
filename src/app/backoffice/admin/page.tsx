@@ -17,7 +17,7 @@ import {
   IconButton,
   Stack,
 } from "@mui/material";
-import { Edit as EditIcon, Delete as DeleteIcon } from "@mui/icons-material";
+import { Delete as DeleteIcon } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 
 interface FormTemplate {
@@ -77,9 +77,6 @@ export default function FormsListPage() {
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h4">📋 서식 폼 관리</Typography>
-        <Button variant="contained" size="large" onClick={() => router.push("/backoffice/admin/new")}>
-          + 새 서식 폼 만들기
-        </Button>
       </Box>
 
       <TableContainer component={Paper} elevation={2}>
@@ -126,14 +123,6 @@ export default function FormsListPage() {
                   <Stack direction="row" spacing={0.5} justifyContent="center">
                     <IconButton
                       size="small"
-                      color="primary"
-                      onClick={() => router.push(`/backoffice/admin/${form.id}`)}
-                      title="수정"
-                    >
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton
-                      size="small"
                       color="error"
                       onClick={() => handleDelete(form.id)}
                       title="삭제"
@@ -153,9 +142,6 @@ export default function FormsListPage() {
           <Typography variant="h6" color="text.secondary" gutterBottom>
             등록된 서식 폼이 없습니다
           </Typography>
-          <Button variant="contained" sx={{ mt: 2 }} onClick={() => router.push("/backoffice/admin/new")}>
-            첫 서식 폼 만들기
-          </Button>
         </Box>
       )}
     </Container>
