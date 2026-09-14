@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+
+import classNames from 'classnames/bind';
+import { CustomerSearch } from 'sample-lib-components';
 import {
   List,
   ListItem,
@@ -10,15 +13,18 @@ import {
   DatePickerRangeRenew,
   useModalState
 } from 'sample-lib-design-system';
-import { SelectField } from '@/components/ui/select-field';
-import classNames from 'classnames/bind';
-import type { Dayjs } from 'dayjs';
+
+
 import styles from './inquiryBoard.module.scss';
-import type { InquiryBoardInquiryItem, SortType } from '@/api/inquiry-board/dto';
-import { useInquiryBoardInquiryList } from '@/api/inquiry-board/use-query';
 import InquiryDetailModal from './InquiryDetailModal';
 import InquiryRegisterModal from './InquiryRegisterModal';
-import { CustomerSearch } from 'sample-lib-components';
+
+import type { InquiryBoardInquiryItem, SortType } from '@/api/inquiry-board/dto';
+import type { Dayjs } from 'dayjs';
+
+import { useInquiryBoardInquiryList } from '@/api/inquiry-board/use-query';
+import { SelectField } from '@/components/ui/select-field';
+
 
 const cx = classNames.bind(styles);
 const { TextField } = FormField;

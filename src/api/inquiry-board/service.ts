@@ -1,12 +1,13 @@
 import { AxiosRequestConfig } from 'axios';
 import { HttpClientAxios } from 'sample-lib-api';
-import type { ResponseDto } from '@/types/api';
+
 import type {
   InquiryBoardInquiryListParams,
   InquiryBoardInquiryListResponse,
   InquiryBoardInquiryRegisterRequest,
   InquiryBoardInquiryRegisterResponse
 } from './dto';
+import type { ResponseDto } from '@/types/api';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '/api';
 const BASE = '/inquiry-board/inquiries';
@@ -21,6 +22,7 @@ export const getInquiryList = async (
 ): Promise<InquiryBoardInquiryListResponse> => {
   const httpClient = new HttpClientAxios({ baseURL: API_BASE_URL, ...axiosConfig });
   const res = await httpClient.api.get<ResponseDto<InquiryBoardInquiryListResponse>>(BASE, { params });
+
   return res.data.data!;
 };
 
@@ -34,5 +36,6 @@ export const createInquiry = async (
 ): Promise<InquiryBoardInquiryRegisterResponse> => {
   const httpClient = new HttpClientAxios({ baseURL: API_BASE_URL, ...axiosConfig });
   const res = await httpClient.api.post<ResponseDto<InquiryBoardInquiryRegisterResponse>>(BASE, { ...body });
+
   return res.data.data!;
 };

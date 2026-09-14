@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { InquiryBoardInquiryListParams, InquiryBoardInquiryRegisterRequest } from './dto';
+
 import { getInquiryList, createInquiry } from './service';
+
+import type { InquiryBoardInquiryListParams, InquiryBoardInquiryRegisterRequest } from './dto';
 
 export const BIZ_NAVI_QUERY_KEYS = {
   all: ['inquiry-board'] as const,
