@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 import classNames from 'classnames/bind';
-import { Button, IconButton } from 'sample-lib-design-system';
+import { Button } from 'sample-lib-design-system';
 
 import styles from './heroSection.module.scss';
 
