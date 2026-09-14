@@ -4,7 +4,7 @@ import { Button, useModalState } from 'sample-lib-design-system';
 
 import { AppChannelBottomBar } from '@/components/layout/app-channel/bottom-bar';
 import { AppChannelPageLayout } from '@/components/layout/app-channel/page-layout';
-import InquiryBoard from '@/page-components/app-channel/inquiryBoard';
+import InquiryBoard from '@/page-components/app-channel/inquiry-board';
 
 export default function InquiryBoardPage() {
   const { isOpen: isRegisterOpen, openModal: openRegisterModal, closeModal: closeRegisterModal } = useModalState();
