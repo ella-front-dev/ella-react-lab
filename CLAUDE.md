@@ -11,7 +11,7 @@
 - 린트/타입체크: `pnpm lint:ts` / `pnpm check-types`
 
 ## 구조
-- `src/app/`: 라우트. 껍데기만 두고 실제 화면은 `page-components/`에서 가져온다. 라우트 그룹은 `(backoffice)`(`backoffice/`, `dsp/`)와 `(app-channel)`
+- `src/app/`: 라우트. 껍데기만 두고 실제 화면은 `page-components/`에서 가져온다. 라우트 그룹은 `(backoffice)`(연습장 `(lab)`: `/`, `/lab/[slug]`, `/samples` 목록 + 샘플 `samples/backoffice`, `samples/dsp`)와 `(app-channel)`(`samples/app-channel`)
 - `src/page-components/`: 특정 화면 전용 컴포넌트 (라우트와 1:1)
 - `src/components/`: 여러 화면에서 쓰는 컴포넌트 (`ui`, `layout`, `demo`, `dev`, `context`)
 - `src/api/`: 기능별 API 레이어 (dto, service, use-query, mock)

@@ -1,17 +1,22 @@
-# ella-react-lab
+# React Lab
 
 영업지원 백오피스 실무에서 마주친 UI 문제를 본 작업에 들어가기 전에 먼저 만들어보고 검증하는 개인 실험 저장소다. 정리된 제품이 아니라, 각 문제를 붙잡고 시도했던 방법과 그 결과(성공/실패)를 남겨둔 코드 모음이다.
+
+저장소 이름은 `ella-react-lab` 그대로 두고, 앱은 **React Lab** 이라는 연습장 형태로 정리했다.
+
+- `/` 실험 목록 (카테고리 필터 + 카드), `/lab/<slug>` 실험 기록(문제/시도/결과)과 데모 링크. 실험 데이터는 `src/lab/experiments.ts` 한 곳에 있다
+- `/samples` 예전 화면 목록. 기존 Back Office·DSP·앱 채널 화면은 `/samples/...` 아래로 옮겨 원래 레이아웃 그대로 열린다
 
 ## 실험 목록
 
 | 주제 | 무엇을 확인하려 했는지 | 경로 |
 |---|---|---|
-| Back Office (초기 실험) | 그룹→구성→답변→하위답변 4단 중첩 구조를 하나의 폼에 통째로 묶었을 때 대량 데이터에서 어디까지 버티는지 | `src/app/(backoffice)/backoffice/page.tsx` |
-| Large Form (후속 실험) | 가상화 없이 React Hook Form의 uncontrolled 방식만으로 800개 이상 입력 필드를 버틸 수 있는지 | `src/app/(backoffice)/backoffice/large-form` |
-| 서식 템플릿 에디터 구조 | 사이드 트리의 선택 상태와 우측 그리드 데이터를 구조적으로 동기화할 수 있는지 | `src/app/(backoffice)/backoffice/template-editor` |
-| 공통 코드 → 라벨 변환 | 서버 코드값을 화면 라벨로 바꾸는 공통 로직이 hydration 문제 없이 동작하는지 ([사용 가이드](./COMMON_CODE_GUIDE.md)) | `src/app/(backoffice)/backoffice/demo`, `value-to-label` |
-| 검색 팝업 + 엑셀 다운로드 | 검색 조건 팝업과 API/클라이언트 두 방식의 엑셀 다운로드가 각각 어떤 상황에 맞는지 | `src/app/(backoffice)/backoffice/search` |
-| 서식 템플릿 목록 | 목록 화면에서 상태 표시, 삭제 같은 기본 흐름이 성립하는지 | `src/app/(backoffice)/backoffice/admin` |
+| Back Office (초기 실험) | 그룹→구성→답변→하위답변 4단 중첩 구조를 하나의 폼에 통째로 묶었을 때 대량 데이터에서 어디까지 버티는지 | `src/app/(backoffice)/samples/backoffice/page.tsx` |
+| Large Form (후속 실험) | 가상화 없이 React Hook Form의 uncontrolled 방식만으로 800개 이상 입력 필드를 버틸 수 있는지 | `src/app/(backoffice)/samples/backoffice/large-form` |
+| 서식 템플릿 에디터 구조 | 사이드 트리의 선택 상태와 우측 그리드 데이터를 구조적으로 동기화할 수 있는지 | `src/app/(backoffice)/samples/backoffice/template-editor` |
+| 공통 코드 → 라벨 변환 | 서버 코드값을 화면 라벨로 바꾸는 공통 로직이 hydration 문제 없이 동작하는지 ([사용 가이드](./COMMON_CODE_GUIDE.md)) | `src/app/(backoffice)/samples/backoffice/demo`, `value-to-label` |
+| 검색 팝업 + 엑셀 다운로드 | 검색 조건 팝업과 API/클라이언트 두 방식의 엑셀 다운로드가 각각 어떤 상황에 맞는지 | `src/app/(backoffice)/samples/backoffice/search` |
+| 서식 템플릿 목록 | 목록 화면에서 상태 표시, 삭제 같은 기본 흐름이 성립하는지 | `src/app/(backoffice)/samples/backoffice/admin` |
 
 ## 대표 실험: 대용량 중첩 폼 렌더링 (Back Office)
 
@@ -27,7 +32,7 @@
 **이 저장소에 남아있는 상태**
 위 판단에 따라 가상화는 걷어냈다. 현재 Back Office 코드에 반영된 것은 `React.memo` + 그룹 단위 아코디언까지이고, `react-virtuoso` 의존성도 제거했다. 가상화 없이 어디까지 버티는지 따로 확인한 것이 Large Form 실험이다.
 
-> 앱을 띄운 뒤 **`/backoffice/about`** 에 개발 과정을 정리해둔 페이지가 있다.
+> 앱을 띄운 뒤 **`/samples/backoffice/about`** 에 개발 과정을 정리해둔 페이지가 있다.
 > 실험별 진행 내용을 훑어볼 수 있고, `Critical Performance Issues` 항목에
 > 위 문제에 대해 시도한 5가지 방법을 각각 무엇을 적용했고 어디서 막혔는지로 정리해뒀다.
 
@@ -65,4 +70,4 @@ pnpm install
 pnpm dev
 ```
 
-`http://localhost:3000/backoffice`, `/backoffice/large-form`, `/backoffice/template-editor` 로 접속해서 확인.
+`http://localhost:3000/` 에서 실험 목록을, `/samples` 에서 예전 화면(샘플) 목록을 본다.

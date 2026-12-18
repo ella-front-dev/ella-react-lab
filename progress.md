@@ -6,28 +6,33 @@
 -->
 
 ## 요약 (5줄 이내)
-- 지금 상태: 하네스 적용 완료. React/Next 실습 랩으로 재구성하기 전
-- 다음에 할 일: 홈을 실험·샘플 목록으로 바꾸는 계획을 세우고 승인받기
-- 막힌 것·확인할 것: 없음
+- 지금 상태: React Lab 틀 적용 (`feat/react-lab`, 푸시 전). `/` 실험, `/lab/[slug]` 상세, `/samples` 샘플 목록
+- 다음에 할 일: 브라우저로 화면 확인(PC·모바일 768px), reviewer 검토, 푸시·PR
+- 막힌 것·확인할 것: @ella-ds 미설치라 MUI 테마 팔레트로 색을 통일함. 실험 date는 기록이 없어 비워 둠
 
 ## 현재 목표
 React/Next 실습 랩으로 재구성
 
 ## 다음 세션에서 이어갈 것
-- 홈(`/`)을 실험·샘플 목록 페이지로 만든다. 기존 `app-channel`과 `dsp`는 샘플로 묶는다
-- 이름은 앱 안 제목과 README만 바꾼다. 저장소 이름은 그대로 둔다
+- dev 서버로 `/`, `/lab/large-form`, `/samples`, 샘플 4개와 "← 샘플 목록" 링크를 눈으로 확인한다
+- @ella-ds를 붙일지 정한다 (붙이면 LabShell 등 `sx` 색을 `--eds-*` 변수로 바꾼다)
 
 ## 판단 기준
 - 2026-12-18 이름 변경 범위 → 앱 제목·README만 — 저장소 링크와 기존 기록을 깨지 않기 위해
+- 2026-12-18 연습장 색 → MUI 테마 팔레트 키(primary, secondary, divider, text.*)만 사용 — @ella-ds가 설치돼 있지 않고 의존성 추가 금지라서
 
 ## 결정 사항
 - 2026-12-18 기존 실험 코드는 지우지 않고 샘플로 묶어 목록에서 접근하게 한다
+- 2026-12-18 기존 라우트를 `/samples/backoffice/...`, `/samples/dsp`, `/samples/app-channel/...`로 옮겼다. 옛 홈(`(backoffice)/page.tsx`)은 샘플 목록으로 대체해 지웠다
+- 2026-12-18 실험 3개(중첩 폼, Large Form, 템플릿 에디터)는 README와 `/samples/backoffice/about` 기록에서 옮겼다. 데모는 해당 샘플 화면 링크
 
 ## 할 일
-- [ ] 재구성 계획 작성·승인
-- [ ] 홈 = 실험·샘플 목록
-- [ ] `app-channel`, `dsp`를 샘플로 묶기
-- [ ] 앱 제목·README 이름 변경
+- [x] 재구성 계획 작성·승인
+- [x] 홈 = 실험·샘플 목록
+- [x] `app-channel`, `dsp`를 샘플로 묶기
+- [x] 앱 제목·README 이름 변경
+- [ ] 화면 확인·reviewer 검토·PR
 
 ## 완료
+- 2026-12-18 React Lab 틀 적용 (`feat/react-lab`)
 - 2026-12-18 하네스 템플릿 적용 (`chore/harness`)
