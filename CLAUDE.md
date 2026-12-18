@@ -1,7 +1,7 @@
 # ella-react-lab
 
 ## 프로젝트
-- 한 줄 설명: 영업지원 백오피스에서 마주친 UI 문제를 먼저 만들어 검증하는 개인 실험 저장소. React/Next 실습 랩으로 재구성 예정 (`progress.md` 참고)
+- 한 줄 설명: 백오피스에서 마주친 UI 문제를 먼저 만들어 검증하는 개인 실험 저장소. React/Next 실습 랩으로 재구성 예정 (`progress.md` 참고)
 - 스택: Next.js 15 (App Router, Turbopack) + React 19 + TypeScript, MUI 7·Emotion, React Hook Form, TanStack Query, axios, MSW, Sass
 - 패키지 매니저: pnpm — 다른 매니저(npm, yarn)로 설치하지 말 것
 
@@ -11,8 +11,8 @@
 - 린트/타입체크: `pnpm lint:ts` / `pnpm check-types`
 
 ## 구조
-- `src/app/`: 라우트. 껍데기만 두고 실제 화면은 `page-components/`에서 가져온다. 라우트 그룹은 `(backoffice)`(연습장 `(lab)`: `/`, `/lab/[slug]`, `/samples` 목록 + 샘플 `samples/backoffice`, `samples/dsp`)와 `(app-channel)`(`samples/app-channel`)
-- `/samples` 주소는 라우트 그룹 셋에 나뉘어 있다: 목록은 `(backoffice)/(lab)/samples`(연습장 셸), 백오피스·DSP 샘플은 `(backoffice)/samples`, 앱 채널 샘플은 `(app-channel)/samples`(각 layout이 `<html>`을 가진 루트 레이아웃). 루트 레이아웃이 달라 그룹 사이 이동은 전체 새로고침이 되는 게 정상이다
+- `src/app/`: 라우트. 껍데기만 두고 실제 화면은 `page-components/`에서 가져온다. 라우트 그룹은 `(backoffice)`(연습장 `(lab)`: `/`, `/lab/[slug]`, `/samples` 목록 + 샘플 `samples/backoffice`, `samples/common-ui`)와 `(mobile-web)`(`samples/mobile-web`)
+- `/samples` 주소는 라우트 그룹 셋에 나뉘어 있다: 목록은 `(backoffice)/(lab)/samples`(연습장 셸), 백오피스·공통 UI 샘플은 `(backoffice)/samples`, 모바일 웹 샘플은 `(mobile-web)/samples`(각 layout이 `<html>`을 가진 루트 레이아웃). 루트 레이아웃이 달라 그룹 사이 이동은 전체 새로고침이 되는 게 정상이다
 - `src/page-components/`: 특정 화면 전용 컴포넌트 (라우트와 1:1)
 - `src/components/`: 여러 화면에서 쓰는 컴포넌트 (`ui`, `layout`, `demo`, `dev`, `context`)
 - `src/api/`: 기능별 API 레이어 (dto, service, use-query, mock)

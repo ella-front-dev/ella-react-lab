@@ -6,7 +6,7 @@ import { setCookie } from 'sample-lib-utils';
 
 import { APP_ENV } from '@/constants/environments';
 
-export function DebugToolDsp() {
+export function DebugToolPanel() {
   return (
     <DebugTool
       envOverride={APP_ENV}

@@ -1,7 +1,7 @@
-import { inquiryBoardMockHandlers } from '@/api/inquiry-board/mock.handler';
+import { companySearchMockHandlers } from '@/api/company-search/mock.handler';
 import { excelDemoMockHandlers } from '@/api/excel-demo/mock.handler';
 
 export const handlers = [
-  ...inquiryBoardMockHandlers,
+  ...companySearchMockHandlers,
   ...excelDemoMockHandlers
 ];

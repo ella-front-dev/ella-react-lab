@@ -23,16 +23,17 @@ React/Next 실습 랩으로 재구성
 
 ## 결정 사항
 - 2026-12-18 기존 실험 코드는 지우지 않고 샘플로 묶어 목록에서 접근하게 한다
-- 2026-12-18 기존 라우트를 `/samples/backoffice/...`, `/samples/dsp`, `/samples/app-channel/...`로 옮겼다. 옛 홈(`(backoffice)/page.tsx`)은 샘플 목록으로 대체해 지웠다
+- 2026-12-18 기존 라우트를 `/samples/backoffice/...`, `/samples/common-ui`, `/samples/mobile-web/...`로 옮겼다. 옛 홈(`(backoffice)/page.tsx`)은 샘플 목록으로 대체해 지웠다
 - 2026-12-18 실험 3개(중첩 폼, Large Form, 템플릿 에디터)는 README와 `/samples/backoffice/about` 기록에서 옮겼다. 데모는 해당 샘플 화면 링크
 
 ## 할 일
 - [x] 재구성 계획 작성·승인
 - [x] 홈 = 실험·샘플 목록
-- [x] `app-channel`, `dsp`를 샘플로 묶기
+- [x] 모바일 웹·공통 UI 화면을 샘플로 묶기
 - [x] 앱 제목·README 이름 변경
 - [ ] 화면 확인·reviewer 검토·PR
 
 ## 완료
+- 2026-12-18 공개 전 이름 중립화: inquiry-board→company-search, dsp→common-ui, app-channel→mobile-web (옛 주소는 리다이렉트). 외부 npm 패키지 sample-lib-* 는 이름 유지
 - 2026-12-18 React Lab 틀 적용 (`feat/react-lab`)
 - 2026-12-18 하네스 템플릿 적용 (`chore/harness`)

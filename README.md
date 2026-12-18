@@ -1,11 +1,11 @@
 # React Lab
 
-영업지원 백오피스 실무에서 마주친 UI 문제를 본 작업에 들어가기 전에 먼저 만들어보고 검증하는 개인 실험 저장소다. 정리된 제품이 아니라, 각 문제를 붙잡고 시도했던 방법과 그 결과(성공/실패)를 남겨둔 코드 모음이다.
+백오피스 실무에서 마주친 UI 문제를 본 작업에 들어가기 전에 먼저 만들어보고 검증하는 개인 실험 저장소다. 정리된 제품이 아니라, 각 문제를 붙잡고 시도했던 방법과 그 결과(성공/실패)를 남겨둔 코드 모음이다.
 
 저장소 이름은 `ella-react-lab` 그대로 두고, 앱은 **React Lab** 이라는 연습장 형태로 정리했다.
 
 - `/` 실험 목록 (카테고리 필터 + 카드), `/lab/<slug>` 실험 기록(문제/시도/결과)과 데모 링크. 실험 데이터는 `src/lab/experiments.ts` 한 곳에 있다
-- `/samples` 예전 화면 목록. 기존 Back Office·DSP·앱 채널 화면은 `/samples/...` 아래로 옮겨 원래 레이아웃 그대로 열린다
+- `/samples` 예전 화면 목록. 기존 Back Office·공통 UI·모바일 웹 화면은 `/samples/...` 아래로 옮겨 원래 레이아웃 그대로 열린다
 
 ## 실험 목록
 
@@ -44,7 +44,7 @@ src/
 ├─ page-components/  특정 화면 전용 컴포넌트 (라우트와 1:1)
 ├─ components/
 │   ├─ ui/           디자인 시스템 위에 얹은 입력 계열 프리미티브
-│   ├─ layout/       앱 채널 공통 레이아웃
+│   ├─ layout/       모바일 웹 공통 레이아웃
 │   ├─ demo/         실험 결과를 보여주기 위한 데모 전용 화면
 │   ├─ dev/          개발 환경에서만 쓰는 도구 (MSW 초기화 등)
 │   └─ context/      전역 Provider
@@ -54,7 +54,7 @@ src/
 ```
 
 **네이밍 규칙**
-- 디렉토리는 `kebab-case` (`inquiry-board`, `template-editor`)
+- 디렉토리는 `kebab-case` (`company-search`, `template-editor`)
 - React 컴포넌트 파일은 `PascalCase` (`SidebarTree.tsx`)
 - 그 외 파일은 `camelCase` (`excelDemoData.ts`, `mockFormData.ts`)
 - 예외: `components/ui`, `components/dev`, `components/layout` 은 디자인 시스템 쪽 관례를 따라 파일명도 `kebab-case` 를 쓴다
