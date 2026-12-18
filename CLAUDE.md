@@ -12,6 +12,7 @@
 
 ## 구조
 - `src/app/`: 라우트. 껍데기만 두고 실제 화면은 `page-components/`에서 가져온다. 라우트 그룹은 `(backoffice)`(연습장 `(lab)`: `/`, `/lab/[slug]`, `/samples` 목록 + 샘플 `samples/backoffice`, `samples/dsp`)와 `(app-channel)`(`samples/app-channel`)
+- `/samples` 주소는 라우트 그룹 셋에 나뉘어 있다: 목록은 `(backoffice)/(lab)/samples`(연습장 셸), 백오피스·DSP 샘플은 `(backoffice)/samples`, 앱 채널 샘플은 `(app-channel)/samples`(각 layout이 `<html>`을 가진 루트 레이아웃). 루트 레이아웃이 달라 그룹 사이 이동은 전체 새로고침이 되는 게 정상이다
 - `src/page-components/`: 특정 화면 전용 컴포넌트 (라우트와 1:1)
 - `src/components/`: 여러 화면에서 쓰는 컴포넌트 (`ui`, `layout`, `demo`, `dev`, `context`)
 - `src/api/`: 기능별 API 레이어 (dto, service, use-query, mock)

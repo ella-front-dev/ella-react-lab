@@ -34,9 +34,10 @@ export default function InquiryBoardLayout({
     <html lang="ko">
       <body className={APP_ENV === 'prd' ? '' : 'stg'}>
         <DspGtmIframe />
-        <SampleBackLink />
         <Providers enableMocking={MSW_ENABLED}>
           <div className={cx('wrap', 'tablet-pc')} id="wrap" style={{ transition: 'transform 0.25s ease-out' }}>
+            {/* wrap은 height:100% 플렉스 열이라 링크를 바깥에 두면 높이가 넘친다. sticky 헤더 위 첫 줄로 둔다 */}
+            <SampleBackLink />
             <AppChannelHeader />
             {children}
           </div>

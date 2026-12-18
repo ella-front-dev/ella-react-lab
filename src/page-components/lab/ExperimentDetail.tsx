@@ -19,13 +19,16 @@ export default function ExperimentDetail({ experiment }: { experiment: Experimen
     <Box component="article">
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
         <Chip size="small" label={experiment.category} />
-        {experiment.example && <ExampleBadge />}
-        <Chip
-          size="small"
-          variant="outlined"
-          color={experiment.status === 'done' ? 'success' : 'warning'}
-          label={experiment.status === 'done' ? '완료' : '진행 중'}
-        />
+        {experiment.example ? (
+          <ExampleBadge />
+        ) : (
+          <Chip
+            size="small"
+            variant="outlined"
+            color={experiment.status === 'done' ? 'success' : 'warning'}
+            label={experiment.status === 'done' ? '완료' : '진행 중'}
+          />
+        )}
         {experiment.date && (
           <Typography variant="body2" color="text.secondary" component="span">
             {experiment.date}

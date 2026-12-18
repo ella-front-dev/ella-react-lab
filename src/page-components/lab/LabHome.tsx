@@ -65,13 +65,16 @@ export default function LabHome() {
                   <CardContent>
                     <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
                       <Chip size="small" label={e.category} />
-                      {e.example && <ExampleBadge />}
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        color={e.status === 'done' ? 'success' : 'warning'}
-                        label={e.status === 'done' ? '완료' : '진행 중'}
-                      />
+                      {e.example ? (
+                        <ExampleBadge />
+                      ) : (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color={e.status === 'done' ? 'success' : 'warning'}
+                          label={e.status === 'done' ? '완료' : '진행 중'}
+                        />
+                      )}
                     </Box>
                     <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>
                       {e.title}

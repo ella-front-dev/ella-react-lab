@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import MenuIcon from '@mui/icons-material/Menu';
-import { Box, Drawer, IconButton, Typography } from '@mui/material';
+import { Box, Drawer, IconButton, Typography, useMediaQuery } from '@mui/material';
 
 import { categories, experiments, records } from '@/lab/experiments';
 import { LAB_DESKTOP } from '@/lab/layout';
@@ -78,6 +78,14 @@ function ExperimentNav({ pathname, onNavigate }: { pathname: string; onNavigate?
 export default function LabShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const isDesktop = useMediaQuery(LAB_DESKTOP);
+
+  // PC 폭이 되면 드로어(모바일 전용)를 닫는다
+  useEffect(() => {
+    if (isDesktop) {
+      setDrawerOpen(false);
+    }
+  }, [isDesktop]);
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -141,7 +149,13 @@ export default function LabShell({ children }: { children: React.ReactNode }) {
         </Box>
       </Box>
 
-      <Drawer id="lab-drawer" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+      <Drawer
+        id="lab-drawer"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        // aria-controls 대상이 닫혀 있을 때도 DOM에 있도록 유지한다
+        ModalProps={{ keepMounted: true }}
+      >
         <Box sx={{ width: SIDEBAR_WIDTH }}>
           <ExperimentNav pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
         </Box>
