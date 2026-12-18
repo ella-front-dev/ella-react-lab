@@ -4,6 +4,12 @@
 
 export type ExperimentStatus = 'done' | 'wip';
 
+/** 기록의 근거가 되는 커밋 (짧은 해시 + 커밋 제목) */
+export interface Evidence {
+  hash: string;
+  message: string;
+}
+
 export interface Experiment {
   slug: string;
   title: string;
@@ -18,11 +24,41 @@ export interface Experiment {
   demoHref?: string;
   /** true면 코드에서 뽑은 예시 항목 (사용자 기록 아님). 화면에 "예시" 배지를 단다 */
   example?: boolean;
+  /** 기록의 근거 커밋. 화면에 목록으로 보여 준다 */
+  evidence?: Evidence[];
+  /** 고치기 전 코드 패턴 (한두 줄) */
+  before?: string;
+  /** 고친 뒤 코드 패턴 (한두 줄) */
+  after?: string;
 }
 
 const EXAMPLE_RESULT = '예시 항목이라 결과 기록이 없다. 직접 확인한 결과를 적는 자리다.';
 
 export const experiments: Experiment[] = [
+  {
+    slug: 'search-draft-applied',
+    title: '검색 입력 조건과 조회 조건 분리',
+    category: '검색·조회',
+    status: 'done',
+    summary: '입력할 때마다 조회 요청이 나가던 검색 화면을, 조회 버튼/Enter로만 조회하도록 고친 기록',
+    problem:
+      'company-search 화면을 실서버(next build + start)로 직접 조작해 보다가 발견했다. 입력값 state가 그대로 React Query 쿼리 키에 들어가 있어서 한 글자 칠 때마다 조회 요청이 나갔고, 조회 버튼(refetch 호출)은 사실상 의미가 없었다. 초기화 버튼은 state만 비우고 key는 바꾸지 않았다(key state는 있었지만 바꾸는 코드가 없었다). 그래서 값을 내부 상태로 들고 있는 고객검색·기간 입력에는 이전 값이 화면에 남았을 것이다 (추측: 커밋에는 "key로 다시 마운트한다"만 적혀 있다).',
+    attempt:
+      '입력 중인 조건(고객명·문의제목·기간 state)과 조회 조건(searchConditions state)을 나눴다. 쿼리 키에는 조회 조건과 정렬만 넣는다. 조회 버튼이나 Enter(한글 조합 중인 Enter는 제외)를 누를 때만 입력값을 trim해서 조회 조건으로 옮긴다. 조건이 그대로면 쿼리 키가 안 바뀌어 다시 불리지 않으므로 그때는 refetch()를 직접 부른다. 초기화는 입력 조건만 비우고 key 숫자를 1 올려서 고객검색·기간 입력을 다시 마운트한다. 목록은 다음 조회 전까지 그대로 둔다.',
+    result:
+      '커밋 db8bb6f 이후 조회 요청은 조회 버튼/Enter 때만 나간다. 몇 번 줄었는지 잰 기록은 없다. 아래 데모는 같은 패턴을 목업 데이터로 다시 만든 것으로, 고치기 전/후를 바꿔 가며 요청 수를 셀 수 있다. 원래 화면(샘플 > 모바일 웹 > company-search)은 고친 뒤 코드다.',
+    date: '2026-09-14',
+    before:
+      "useQuery({ queryKey: [..., { customerName: customerSearch, inquiryTitle, startDate, endDate, sort }] })\n→ 입력 state가 곧 쿼리 키. 조회 버튼은 setQueryEnabled(true); refetch()\n초기화: state만 비움 (const [customerSearchKey] = useState(0) — setter 없음)",
+    after:
+      "const [searchConditions, setSearchConditions] = useState(EMPTY_CONDITIONS)\nuseQuery({ queryKey: [..., { ...searchConditions, sort }] })\n조회: setSearchConditions(trim한 입력값), 같으면 refetch()\n초기화: setConditionInputKey((k) => k + 1) → key로 다시 마운트",
+    evidence: [
+      { hash: '55dc89f', message: 'feat: company-search 질의 목록 페이지 UI 구현 — 입력 state를 쿼리 훅에 그대로 넘기는 코드가 처음 들어간 커밋' },
+      { hash: '0aa3ab2', message: 'feat: company-search 기관 조회 및 입력 페이지 추가 — 조회 조건(고객검색·문의일자·문의제목) 필터 UI' },
+      { hash: 'd47ea11', message: 'feat: company-search API 레이어 구축 (서비스, 타입, Mock) — React Query 훅' },
+      { hash: 'db8bb6f', message: 'fix(mobile-web): company-search 스타일·검색·등록 모달과 깨진 이미지 수정 — 이 기록의 수정 커밋' },
+    ],
+  },
   {
     slug: 'nested-form-performance',
     title: '대용량 중첩 폼 렌더링',
