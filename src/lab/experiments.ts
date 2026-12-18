@@ -60,6 +60,28 @@ export const experiments: Experiment[] = [
     ],
   },
   {
+    slug: 'excel-partial-failure',
+    title: '엑셀 다운로드 부분 실패 정책',
+    category: '엑셀',
+    status: 'done',
+    summary: '여러 API를 모아 엑셀로 받을 때, 전부 실패해도 성공 알림과 빈 파일이 나가던 문제를 고친 기록',
+    problem:
+      '검색 페이지 "호출 예시" 탭이 부르는 /api/users·products·orders에 Mock이 없어서 전부 404였다. 그런데 통합/다중 시트/고급 옵션 다운로드는 엔드포인트별 실패를 catch로 삼키고 계속 진행해서, 빈 파일(다중 시트는 에러 시트만 담긴 파일)을 내려주고 성공 알림을 띄웠다. 응답 상태 코드를 보지 않고 바로 response.json()을 불렀다. 그 전에(b27c5b1) 엑셀 다운로드 화면 3개가 워크북 생성·컬럼 너비 계산을 각자 다시 구현하고 있었고, 한 파일 안에서만 5번 복붙돼 있었다.',
+    attempt:
+      '먼저(b27c5b1) 화면들이 excelDownloader의 함수를 쓰게 바꾸고, 컬럼 너비 계산을 setAutoWidth 하나로 합치고, 다중 시트 함수를 추가하고, 목업 데이터 생성기를 excelDemoData 하나로 모았다. 그다음(0e43713) 상태 코드를 먼저 확인하고 실패면 파싱 전에 끊는 fetchJson으로 호출을 통일했다. 실패한 엔드포인트 수(failedCount)를 세서, 전부 실패하면 파일을 만들지 않고 에러를 던진다. 일부만 실패하면 기존대로 나머지 데이터로 진행한다. 세 엔드포인트의 Mock 핸들러도 추가했다.',
+    result:
+      '전부 실패하면 파일 없이 에러가 나고, 일부 실패는 나머지 데이터로 파일을 만든다. 다만 원래 코드는 일부 실패를 사용자에게 알리지 않는다(통합 시트는 조용히 빠지고, 다중 시트는 에러 시트가 남는다). 아래 데모의 "일부 실패" 경고 문구는 이 실험에서 덧붙인 것으로, 원래 코드에는 없다.',
+    date: '2026-09-14',
+    before:
+      "const response = await fetch(url)\nconst data = await response.json()   // 상태 코드 확인 없음\ncatch {}  // 실패는 삼키고 다음으로\n→ 전부 실패해도 빈 배열로 파일 생성 + 성공 알림",
+    after:
+      "const data = await fetchJson(url)  // !response.ok면 throw\ncatch { failedCount++ }\nif (failedCount === apiEndpoints.length) throw new Error('모든 API 호출에 실패했습니다.')\n→ 일부 실패는 나머지로 진행",
+    evidence: [
+      { hash: 'b27c5b1', message: 'refactor: 엑셀 다운로드 중복 로직 통합 및 디렉토리 규칙 정리 — 화면 3개의 워크북·컬럼 너비 복붙을 excelDownloader로 통합' },
+      { hash: '0e43713', message: 'fix(excel): API 호출 실패를 성공으로 알리던 문제 수정 — fetchJson, 전부 실패 시 throw' },
+    ],
+  },
+  {
     slug: 'nested-form-performance',
     title: '대용량 중첩 폼 렌더링',
     category: '폼 성능',

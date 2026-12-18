@@ -41,7 +41,7 @@ export default function RecordExtras({ experiment }: { experiment: Experiment })
                 </li>
               ))}
             </ul>
-            <p className={styles.muted}>커밋 제목의 옛 화면 이름은 지금 이름(company-search, mobile-web)으로 바꿔 적었다.</p>
+            <p className={styles.muted}>커밋 제목의 옛 화면 이름은 지금 이름(company-search, mobile-web)으로 바꿔 적었고, — 뒤는 이 기록에서 덧붙인 설명이다.</p>
           </section>
         ) : null}
       </div>
