@@ -22,8 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ella-react-lab service",
-  description: "A support service for the sample app, providing template management and other features to enhance user experience.",
+  title: "React Lab",
+  description: "React/Next로 UI 문제를 실험하고 기록하는 연습장",
 };
 
 export default function BackofficeLayout({
@@ -32,7 +32,7 @@ export default function BackofficeLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="ko">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <MswInitializer isActive={MSW_ENABLED}>
           <MuiThemeProvider>
