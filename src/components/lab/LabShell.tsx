@@ -38,6 +38,7 @@ function ExperimentNav({ pathname, onNavigate }: { pathname: string; onNavigate?
               .map((e) => {
                 const href = `/lab/${e.slug}`;
                 const current = pathname === href;
+
                 return (
                   <li key={e.slug}>
                     <Box
@@ -115,6 +116,7 @@ export default function LabShell({ children }: { children: React.ReactNode }) {
         <Box component="nav" aria-label="주 메뉴" sx={{ ml: 'auto', display: 'flex', gap: 2, height: '100%' }}>
           {tabs.map((tab) => {
             const current = tab.match(pathname);
+
             return (
               <Box
                 key={tab.href}

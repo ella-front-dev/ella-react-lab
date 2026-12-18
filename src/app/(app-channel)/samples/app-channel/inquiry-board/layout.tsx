@@ -7,8 +7,8 @@ import 'sample-lib-design-system/core-styles';
 import { Providers } from '@/components/context/providers';
 import { DebugToolDsp } from '@/components/dev/debug-tool';
 import { DspGtmIframe } from '@/components/dev/dsp-gtm-iframe';
-import { AppChannelHeader } from '@/components/layout/app-channel/header';
 import SampleBackLink from '@/components/lab/SampleBackLink';
+import { AppChannelHeader } from '@/components/layout/app-channel/header';
 import { APP_ENV, MSW_ENABLED } from '@/constants/environments';
 
 const cx = classNames.bind(styles);

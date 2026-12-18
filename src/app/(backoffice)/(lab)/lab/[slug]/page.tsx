@@ -10,6 +10,9 @@ export function generateStaticParams() {
 export default async function ExperimentPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const experiment = findExperiment(slug);
-  if (!experiment) notFound();
+  if (!experiment) {
+notFound();
+}
+
   return <ExperimentDetail experiment={experiment} />;
 }

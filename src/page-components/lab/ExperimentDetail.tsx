@@ -4,8 +4,9 @@ import Link from 'next/link';
 
 import { Box, Button, Chip, Paper, Typography } from '@mui/material';
 
-import ExampleBadge from '@/components/lab/ExampleBadge';
 import type { Experiment } from '@/lab/experiments';
+
+import ExampleBadge from '@/components/lab/ExampleBadge';
 
 const sections = [
   { key: 'problem', label: '문제' },
