@@ -14,6 +14,9 @@
     "latest": "pnpm update 'sample-lib-*' --latest"
   },
   "dependencies": {
+    "@ella-ds/css": "file:.ds-packs\\ella-ds-css.tgz",
+    "@ella-ds/react": "file:.ds-packs\\ella-ds-react.tgz",
+    "@ella-ds/tokens": "file:.ds-packs\\ella-ds-tokens.tgz",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.2",

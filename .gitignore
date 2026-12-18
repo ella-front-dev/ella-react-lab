@@ -50,3 +50,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 로컬 @ella-ds tarball (pnpm pack 산출물)
+.ds-packs/
