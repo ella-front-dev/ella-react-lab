@@ -217,7 +217,7 @@ childType = "SUB_ANSWER";
     // }
 
     alert(`서식 폼이 ${mode === "create" ? "생성" : "수정"}되었습니다.`);
-    router.push("/backoffice/template-editor");
+    router.push("/samples/backoffice/template-editor");
   };
 
   if (!mounted) {

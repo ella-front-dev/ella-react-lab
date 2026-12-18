@@ -79,7 +79,7 @@ export default function TemplateListPage() {
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h4">📋 서식 템플릿 관리</Typography>
-        <Button variant="contained" size="large" onClick={() => router.push("/backoffice/template-editor/new")}>
+        <Button variant="contained" size="large" onClick={() => router.push("/samples/backoffice/template-editor/new")}>
           + 새 템플릿 만들기
         </Button>
       </Box>
@@ -129,7 +129,7 @@ export default function TemplateListPage() {
                     <IconButton
                       size="small"
                       color="primary"
-                      onClick={() => router.push(`/backoffice/template-editor/${form.id}`)}
+                      onClick={() => router.push(`/samples/backoffice/template-editor/${form.id}`)}
                       title="수정"
                     >
                       <EditIcon fontSize="small" />
@@ -155,7 +155,7 @@ export default function TemplateListPage() {
           <Typography variant="h6" color="text.secondary" gutterBottom>
             등록된 템플릿이 없습니다
           </Typography>
-          <Button variant="contained" sx={{ mt: 2 }} onClick={() => router.push("/backoffice/template-editor/new")}>
+          <Button variant="contained" sx={{ mt: 2 }} onClick={() => router.push("/samples/backoffice/template-editor/new")}>
             첫 템플릿 만들기
           </Button>
         </Box>

@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
 
-import 'sample-lib-design-system/layout/responsive';
+import classNames from 'classnames/bind';
+import styles from 'sample-lib-design-system/layout/tablet-pc';
+
 import 'sample-lib-design-system/core-styles';
 import { Providers } from '@/components/context/providers';
 import { DebugToolDsp } from '@/components/dev/debug-tool';
 import { DspGtmIframe } from '@/components/dev/dsp-gtm-iframe';
+import { AppChannelHeader } from '@/components/layout/app-channel/header';
+import SampleBackLink from '@/components/lab/SampleBackLink';
 import { APP_ENV, MSW_ENABLED } from '@/constants/environments';
+
+const cx = classNames.bind(styles);
 
 export const metadata: Metadata = {
   title: '영업지원 앱 (Demo)',
-  description: '언제 어디서나 영업지원 앱 데모를 만나보세요.',
+  description: '설명',
   formatDetection: {
     telephone: false,
     date: false,
@@ -19,7 +25,7 @@ export const metadata: Metadata = {
   }
 };
 
-export default function DownloadLayout({
+export default function InquiryBoardLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
@@ -28,7 +34,13 @@ export default function DownloadLayout({
     <html lang="ko">
       <body className={APP_ENV === 'prd' ? '' : 'stg'}>
         <DspGtmIframe />
-        <Providers enableMocking={MSW_ENABLED}>{children}</Providers>
+        <SampleBackLink />
+        <Providers enableMocking={MSW_ENABLED}>
+          <div className={cx('wrap', 'tablet-pc')} id="wrap" style={{ transition: 'transform 0.25s ease-out' }}>
+            <AppChannelHeader />
+            {children}
+          </div>
+        </Providers>
         <DebugToolDsp />
       </body>
     </html>
