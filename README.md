@@ -65,6 +65,10 @@ src/
 
 ## 실행 방법
 
+> `@ella-ds/*` 0.2.0이 npm에 공개되기 전까지는 로컬 tarball(`.ds-packs/`, git 제외)로 설치한다.
+> 같은 상위 폴더에 ella-ds 저장소(https://github.com/ella-front-dev/ella-ds)를 받아 두고, ella-ds에서 `pnpm pack:local react-lab --install`을 먼저 실행한다.
+> 0.2.0 공개 후에는 package.json을 `^0.2.0`으로 바꾸고 이 단계는 없어진다.
+
 ```bash
 pnpm install
 pnpm dev

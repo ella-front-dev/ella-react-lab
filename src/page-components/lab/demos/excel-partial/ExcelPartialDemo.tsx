@@ -115,6 +115,10 @@ export default function ExcelPartialDemo() {
   const [after, setAfter] = useState<Outcome | null>(null);
 
   const run = async (next: Scenario) => {
+    // 실행 중에 다른 시나리오를 누르면 늦게 끝난 결과가 덮어쓰므로 막는다
+    if (running) {
+return;
+}
     setScenario(next);
     setRunning(true);
     const [b, a] = await Promise.all([runBefore(next), runAfter(next)]);
@@ -137,6 +141,7 @@ export default function ExcelPartialDemo() {
               variant={scenario === s.id ? 'primary' : 'secondary'}
               aria-pressed={scenario === s.id}
               loading={running && scenario === s.id}
+              disabled={running && scenario !== s.id}
               onClick={() => run(s.id)}
             >
               {s.label}

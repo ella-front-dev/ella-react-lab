@@ -30,7 +30,8 @@ function SearchForm({ mode, onRequest }: { mode: Mode; onRequest: (c: SearchCond
   const [applied, setApplied] = useState<SearchConditions>(EMPTY_CONDITIONS);
   // 기간 입력은 비제어(값을 DOM이 들고 있음)라, 초기화할 때 key를 바꿔 다시 마운트해야 화면 값도 비워진다
   const [inputKey, setInputKey] = useState(0);
-  const [remountOnReset, setRemountOnReset] = useState(true);
+  // 고치기 전 모드는 원래 버그(초기화해도 화면 값이 남음)를 보여야 하므로 끈 채로 시작한다
+  const [remountOnReset, setRemountOnReset] = useState(mode === 'after');
 
   const params = mode === 'before' ? draft : applied;
 
