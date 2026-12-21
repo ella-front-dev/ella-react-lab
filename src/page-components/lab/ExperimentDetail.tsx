@@ -52,7 +52,9 @@ export default function ExperimentDetail({ experiment }: { experiment: Experimen
             <Typography component="h2" variant="subtitle2" color="primary">
               {s.label}
             </Typography>
-            <Typography variant="body2">{experiment[s.key]}</Typography>
+            <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
+              {experiment[s.key]}
+            </Typography>
           </Box>
         ))}
       </Paper>
