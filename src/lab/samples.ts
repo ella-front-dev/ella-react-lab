@@ -15,21 +15,9 @@ export const samples: Sample[] = [
     href: '/samples/backoffice/about',
   },
   {
-    name: 'common-ui',
-    title: '공통 UI 샘플',
-    description: '공통 컴포넌트·유틸리티 소개 화면',
-    href: '/samples/common-ui',
-  },
-  {
     name: 'company-search',
     title: '모바일 웹 · 기업 탐색',
     description: '모바일 웹 레이아웃의 문의 목록·등록 화면',
     href: '/samples/mobile-web/company-search',
-  },
-  {
-    name: 'download',
-    title: '모바일 웹 · 다운로드',
-    description: '반응형 앱 다운로드 랜딩 화면',
-    href: '/samples/mobile-web/download',
   },
 ];
