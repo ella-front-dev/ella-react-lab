@@ -1,25 +1,17 @@
 import { Suspense } from "react";
 
-import { Geist, Geist_Mono } from "next/font/google";
-
 import type { Metadata } from "next";
 
+import { App } from "@ella-ds/react";
 import { Toaster } from "react-hot-toast";
+
+import "@ella-ds/tokens/themes/teal.css";
+import "@ella-ds/css/index.css";
 
 import { MswInitializer } from "@/components/dev/msw-initializer";
 import { GlobalLoading } from "@/components/Loading";
 import MuiThemeProvider from "@/components/MuiThemeProvider";
 import { MSW_ENABLED } from "@/constants/environments";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "React Lab",
@@ -32,10 +24,12 @@ export default function BackofficeLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+    // 글꼴은 ella-ds 토큰(--eds-font-family-base)을 쓴다. 웹폰트를 내려받지 않아 오프라인에서도 빌드된다
+    <html lang="ko" data-mode="light">
+      <body>
         <MswInitializer isActive={MSW_ENABLED}>
           <MuiThemeProvider>
+            <App theme="teal">
             <Suspense fallback={<GlobalLoading />}>
               {children}
             </Suspense>
@@ -63,6 +57,7 @@ export default function BackofficeLayout({
                 },
               }}
             />
+            </App>
           </MuiThemeProvider>
         </MswInitializer>
       </body>

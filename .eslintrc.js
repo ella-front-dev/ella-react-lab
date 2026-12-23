@@ -1,7 +1,6 @@
 /* eslint-disable no-undef */
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 module.exports = {
-  extends: ['sample-lib-eslint-config-v8'],
+  extends: ['next/core-web-vitals', 'next/typescript'],
   rules: {
     'react/no-children-prop': 'warn',
     'react/jsx-key': 'warn',

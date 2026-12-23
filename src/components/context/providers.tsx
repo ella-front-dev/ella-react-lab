@@ -3,8 +3,6 @@
 import { useState } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { CommandModalProvider } from 'sample-lib-design-system';
-import { ClientSessionProvider } from 'sample-lib-features';
 
 import { MswInitializer } from '@/components/dev/msw-initializer';
 
@@ -32,11 +30,7 @@ export const Providers = ({ children, enableMocking = false }: IProvidersProps) 
   return (
     <MswInitializer isActive={enableMocking}>
       <QueryClientProvider client={queryClient}>
-        <ClientSessionProvider>
-          <CommandModalProvider />
-          {children}
-          <div id="ds-portal" />
-        </ClientSessionProvider>
+        {children}
       </QueryClientProvider>
     </MswInitializer>
   );

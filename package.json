@@ -1,5 +1,5 @@
 {
-  "name": "react-lab",
+  "name": "ella-react-lab",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.22.0",
@@ -10,8 +10,7 @@
     "lint": "next lint",
     "lint:ts": "eslint \"**/*.{ts,tsx}\" --ignore-pattern \"**/node_modules/**\" --ignore-pattern \"next-env.d.ts\" --quiet",
     "lint:ts:fix": "eslint \"**/*.{ts,tsx}\" --ignore-pattern \"**/node_modules/**\" --ignore-pattern \"next-env.d.ts\" --fix",
-    "check-types": "tsc --noEmit",
-    "latest": "pnpm update 'sample-lib-*' --latest"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@ella-ds/css": "file:.ds-packs\\ella-ds-css.tgz",
@@ -32,13 +31,6 @@
     "react-dom": "19.1.0",
     "react-hook-form": "^7.63.0",
     "react-hot-toast": "^2.6.0",
-    "sample-lib-api": "^0.0.172",
-    "sample-lib-bridge": "^0.0.114",
-    "sample-lib-components": "^1.0.9",
-    "sample-lib-debug": "^0.0.71",
-    "sample-lib-design-system": "^0.1.6",
-    "sample-lib-features": "^0.0.104",
-    "sample-lib-utils": "^0.0.66",
     "uuid": "^13.0.0",
     "xlsx": "^0.18.5"
   },
@@ -52,7 +44,6 @@
     "@typescript-eslint/parser": "^8.57.2",
     "eslint": "^8.57.1",
     "eslint-config-next": "15.5.4",
-    "eslint-config-sample-lib-eslint-config-v8": "^0.0.6",
     "msw": "^2.12.14",
     "sass": "^1.98.0",
     "typescript": "^5"
