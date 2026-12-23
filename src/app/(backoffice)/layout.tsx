@@ -10,7 +10,6 @@ import "@ella-ds/css/index.css";
 
 import { MswInitializer } from "@/components/dev/msw-initializer";
 import { GlobalLoading } from "@/components/Loading";
-import MuiThemeProvider from "@/components/MuiThemeProvider";
 import { MSW_ENABLED } from "@/constants/environments";
 
 export const metadata: Metadata = {
@@ -28,8 +27,7 @@ export default function BackofficeLayout({
     <html lang="ko" data-mode="light">
       <body>
         <MswInitializer isActive={MSW_ENABLED}>
-          <MuiThemeProvider>
-            <App theme="teal">
+          <App theme="teal">
             <Suspense fallback={<GlobalLoading />}>
               {children}
             </Suspense>
@@ -37,28 +35,30 @@ export default function BackofficeLayout({
               position="top-right"
               toastOptions={{
                 duration: 4000,
+                // 토스트 색도 ella-ds 시맨틱 변수를 따른다 (teal 테마)
                 style: {
-                  background: '#363636',
-                  color: '#fff',
+                  background: 'var(--eds-color-bg-surface)',
+                  color: 'var(--eds-color-text-primary)',
+                  border: '1px solid var(--eds-color-border-default)',
+                  boxShadow: 'var(--eds-shadow-card-md)',
                 },
                 success: {
                   duration: 3000,
                   iconTheme: {
-                    primary: '#4caf50',
-                    secondary: '#fff',
+                    primary: 'var(--eds-color-feedback-success-text)',
+                    secondary: 'var(--eds-color-bg-surface)',
                   },
                 },
                 error: {
                   duration: 5000,
                   iconTheme: {
-                    primary: '#f44336',
-                    secondary: '#fff',
+                    primary: 'var(--eds-color-feedback-danger-text)',
+                    secondary: 'var(--eds-color-bg-surface)',
                   },
                 },
               }}
             />
-            </App>
-          </MuiThemeProvider>
+          </App>
         </MswInitializer>
       </body>
     </html>
