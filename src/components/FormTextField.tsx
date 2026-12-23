@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { TextField, TextFieldProps } from '@mui/material';
+import { Input, type InputProps } from '@ella-ds/react';
 import { Controller, Control, Path } from 'react-hook-form';
 
 import { FormData } from '@/types/form';
@@ -10,7 +10,7 @@ interface FormTextFieldProps {
   control: Control<FormData>;
   label: string;
   placeholder?: string;
-  textFieldProps?: Partial<TextFieldProps>;
+  textFieldProps?: Partial<Omit<InputProps, 'label' | 'name' | 'value' | 'onChange' | 'onBlur' | 'ref'>>;
 }
 
 export default function FormTextField({
@@ -25,12 +25,13 @@ export default function FormTextField({
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <TextField
+        <Input
           {...field}
+          // FormData에는 날짜·배열 필드도 있어 입력란에는 문자열로 넘긴다
+          value={typeof field.value === 'string' ? field.value : ''}
           label={label}
           placeholder={placeholder}
-          error={!!fieldState.error}
-          helperText={fieldState.error?.message}
+          errorMessage={fieldState.error?.message}
           {...textFieldProps}
         />
       )}

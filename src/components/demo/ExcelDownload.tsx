@@ -2,40 +2,30 @@
 
 import React, { useState } from 'react';
 
-import {
-  Download,
-  TableView,
-  FilterList,
-  FileDownload
-} from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Chip,
-  Stack,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  TextField,
-  Alert,
-  Divider
-} from '@mui/material';
+import { Badge, Button, Card, Input, Select, Table, type TableColumn } from '@ella-ds/react';
 
 import { downloadDataAsExcel, downloadDataAsMultiSheetExcel } from '@/lib/excelDownloader';
 
-// 엑셀 데이터 타입 정의
-interface ExcelRowData {
+import styles from './demo.module.css';
+
+const CATEGORY_FILTER_OPTIONS = [
+  { value: '', label: '전체' },
+  { value: 'CAT001', label: '개인정보 (CAT001)' },
+  { value: 'CAT002', label: '사업정보 (CAT002)' },
+  { value: 'CAT003', label: '계약정보 (CAT003)' },
+  { value: 'CAT004', label: '신원정보 (CAT004)' },
+];
+
+const GROUP_FILTER_OPTIONS = [
+  { value: '', label: '전체' },
+  { value: '기본정보', label: '기본정보' },
+  { value: '신원정보', label: '신원정보' },
+  { value: '계약정보', label: '계약정보' },
+  { value: '추가정보', label: '추가정보' },
+];
+
+// 엑셀 데이터 타입 정의 (type 별칭: @ella-ds Table의 Row 제약을 만족시키려고 interface 대신 쓴다)
+type ExcelRowData = {
   순서: number;
   '서식 코드': string;
   '카테고리 코드': string;
@@ -54,7 +44,7 @@ interface ExcelRowData {
   '계약 관계자 코드': string;
   '중복입력 가능여부': 'Y' | 'N';
   '데이터 구분': string;
-}
+};
 
 // Mock API 데이터 (실제로는 API에서 가져올 데이터)
 const generateMockApiData = (count: number): ExcelRowData[] => {
@@ -223,77 +213,70 @@ export default function ExcelDownload() {
     }
   };
 
+  const previewColumns: TableColumn<ExcelRowData>[] = [
+    { key: '순서', header: '순서', align: 'end' },
+    { key: '서식 코드', header: '서식 코드' },
+    { key: '카테고리 코드', header: '카테고리 코드' },
+    { key: '서식명', header: '서식명' },
+    {
+      key: '통합서식 여부',
+      header: '통합서식 여부',
+      render: (row) => (
+        <Badge variant={row['통합서식 여부'] === 'Y' ? 'success' : 'neutral'}>{row['통합서식 여부']}</Badge>
+      ),
+    },
+    { key: '그룹명', header: '그룹명' },
+    { key: '서식 답변명', header: '서식 답변명' },
+    { key: '데이터 구분', header: '데이터 구분', render: (row) => <Badge>{row['데이터 구분']}</Badge> },
+  ];
+
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        📊 엑셀 다운로드 센터
-      </Typography>
+    <section className={styles.root} aria-labelledby="excel-center-title">
+      <h2 id="excel-center-title" className={styles.title}>엑셀 다운로드 센터</h2>
 
       {/* 데이터 설정 영역 */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            📋 데이터 설정
-          </Typography>
-          
-          <Stack spacing={3} direction={{ xs: 'column', md: 'row' }}>
-            <Box sx={{ flex: 1 }}>
-              <TextField
+      <Card header={<h3 className={styles.cardTitle}>데이터 설정</h3>}>
+        <div className={styles.stack}>
+          <div className={styles.rowEnd}>
+            <div className={styles.fieldWide}>
+              <Input
                 label="데이터 개수"
                 type="number"
                 value={dataCount}
                 onChange={(e) => setDataCount(Number(e.target.value))}
-                inputProps={{ min: 1, max: 10000 }}
-                fullWidth
+                min={1}
+                max={10000}
               />
-            </Box>
-            <Box sx={{ flex: 1 }}>
-              <FormControl fullWidth>
-                <InputLabel>카테고리 필터</InputLabel>
-                <Select
-                  value={filterCategory}
-                  label="카테고리 필터"
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                >
-                  <MenuItem value="">전체</MenuItem>
-                  <MenuItem value="CAT001">개인정보 (CAT001)</MenuItem>
-                  <MenuItem value="CAT002">사업정보 (CAT002)</MenuItem>
-                  <MenuItem value="CAT003">계약정보 (CAT003)</MenuItem>
-                  <MenuItem value="CAT004">신원정보 (CAT004)</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-            <Box sx={{ flex: 1 }}>
-              <FormControl fullWidth>
-                <InputLabel>그룹 필터</InputLabel>
-                <Select
-                  value={filterGroup}
-                  label="그룹 필터"
-                  onChange={(e) => setFilterGroup(e.target.value)}
-                >
-                  <MenuItem value="">전체</MenuItem>
-                  <MenuItem value="기본정보">기본정보</MenuItem>
-                  <MenuItem value="신원정보">신원정보</MenuItem>
-                  <MenuItem value="계약정보">계약정보</MenuItem>
-                  <MenuItem value="추가정보">추가정보</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-            <Box sx={{ flex: 1 }}>
-              <TextField
+            </div>
+            <div className={styles.fieldWide}>
+              <Select
+                label="카테고리 필터"
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                options={CATEGORY_FILTER_OPTIONS}
+              />
+            </div>
+            <div className={styles.fieldWide}>
+              <Select
+                label="그룹 필터"
+                value={filterGroup}
+                onChange={(e) => setFilterGroup(e.target.value)}
+                options={GROUP_FILTER_OPTIONS}
+              />
+            </div>
+            <div className={styles.fieldWide}>
+              <Input
                 label="검색 키워드"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder="서식명 또는 서식 코드"
-                fullWidth
               />
-            </Box>
-          </Stack>
+            </div>
+          </div>
 
-          <Box sx={{ mt: 2 }}>
+          <div>
             <Button
-              variant="outlined"
-              startIcon={<FilterList />}
+              variant="secondary"
               onClick={() => {
                 const data = generateAndFilterData();
                 alert(`필터 조건에 맞는 데이터: ${data.length}개`);
@@ -301,162 +284,85 @@ export default function ExcelDownload() {
             >
               필터 미리보기
             </Button>
-          </Box>
-        </CardContent>
+          </div>
+        </div>
       </Card>
 
       {/* 다운로드 옵션들 */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            📥 다운로드 옵션
-          </Typography>
-          
-          <Stack spacing={2}>
-            <Stack direction="row" spacing={2} flexWrap="wrap">
-              <Button
-                variant="contained"
-                startIcon={<Download />}
-                onClick={handleBasicDownload}
-                size="large"
-              >
-                기본 다운로드
-              </Button>
-              
-              <Button
-                variant="contained"
-                color="secondary"
-                startIcon={<TableView />}
-                onClick={handleMultiSheetDownload}
-                size="large"
-              >
-                다중 시트 다운로드
-              </Button>
-              
-              <Button
-                variant="outlined"
-                startIcon={<FileDownload />}
-                onClick={handleTemplateDownload}
-              >
-                템플릿 다운로드
-              </Button>
-              
-              <Button
-                variant="outlined"
-                color="warning"
-                startIcon={<FilterList />}
-                onClick={handleFilteredDownload}
-              >
-                필터링된 다운로드
-              </Button>
-            </Stack>
+      <Card header={<h3 className={styles.cardTitle}>다운로드 옵션</h3>}>
+        <div className={styles.stack}>
+          <div className={styles.row}>
+            <Button size="lg" onClick={handleBasicDownload}>기본 다운로드</Button>
+            <Button size="lg" onClick={handleMultiSheetDownload}>다중 시트 다운로드</Button>
+            <Button variant="secondary" onClick={handleTemplateDownload}>템플릿 다운로드</Button>
+            <Button variant="secondary" onClick={handleFilteredDownload}>필터링된 다운로드</Button>
+          </div>
 
-            <Alert severity="info">
-              <Typography variant="body2">
-                • <strong>기본 다운로드</strong>: 설정한 개수만큼의 데이터를 단일 시트로 다운로드<br/>
-                • <strong>다중 시트 다운로드</strong>: 카테고리별로 시트를 나누어 다운로드<br/>
-                • <strong>템플릿 다운로드</strong>: 업로드용 빈 템플릿 (샘플 데이터 1행 포함)<br/>
-                • <strong>필터링된 다운로드</strong>: 위에서 설정한 필터 조건에 맞는 데이터만 다운로드
-              </Typography>
-            </Alert>
-          </Stack>
-        </CardContent>
+          <ul className={styles.notice}>
+            <li><strong>기본 다운로드</strong>: 설정한 개수만큼의 데이터를 단일 시트로 다운로드</li>
+            <li><strong>다중 시트 다운로드</strong>: 카테고리별로 시트를 나누어 다운로드</li>
+            <li><strong>템플릿 다운로드</strong>: 업로드용 빈 템플릿 (샘플 데이터 1행 포함)</li>
+            <li><strong>필터링된 다운로드</strong>: 위에서 설정한 필터 조건에 맞는 데이터만 다운로드</li>
+          </ul>
+        </div>
       </Card>
 
       {/* 현재 데이터 미리보기 */}
       {currentData.length > 0 && (
-        <Card>
-          <CardContent>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-              <Typography variant="h6">
-                현재 필터링된 데이터 ({currentData.length}개)
-              </Typography>
-              <Chip 
-                label={`총 ${currentData.length}개 데이터`} 
-                color="primary" 
-                variant="outlined"
-              />
-            </Box>
-
-            <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 400 }}>
-              <Table stickyHeader size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>순서</TableCell>
-                    <TableCell>서식 코드</TableCell>
-                    <TableCell>카테고리 코드</TableCell>
-                    <TableCell>서식명</TableCell>
-                    <TableCell>통합서식 여부</TableCell>
-                    <TableCell>그룹명</TableCell>
-                    <TableCell>서식 답변명</TableCell>
-                    <TableCell>데이터 구분</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {currentData.slice(0, 50).map((row, index) => (
-                    <TableRow key={index}>
-                      <TableCell>{row.순서}</TableCell>
-                      <TableCell>{row['서식 코드']}</TableCell>
-                      <TableCell>{row['카테고리 코드']}</TableCell>
-                      <TableCell>{row.서식명}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={row['통합서식 여부']}
-                          color={row['통합서식 여부'] === 'Y' ? 'success' : 'default'}
-                          size="small"
-                        />
-                      </TableCell>
-                      <TableCell>{row.그룹명}</TableCell>
-                      <TableCell>{row['서식 답변명']}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={row['데이터 구분']}
-                          variant="outlined"
-                          size="small"
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            
+        <Card
+          header={
+            <div className={styles.row}>
+              <h3 className={styles.cardTitle}>현재 필터링된 데이터 ({currentData.length}개)</h3>
+              <Badge variant="info">{`총 ${currentData.length}개 데이터`}</Badge>
+            </div>
+          }
+        >
+          <div className={styles.stack}>
+            <Table
+              caption="필터링된 데이터 미리보기 (최대 50개)"
+              hideCaption
+              density="compact"
+              columns={previewColumns}
+              rows={currentData.slice(0, 50)}
+              rowKey="서식 코드"
+            />
             {currentData.length > 50 && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>
+              <p className={styles.muted}>
                 처음 50개만 미리보기로 표시됩니다. 전체 데이터는 엑셀 다운로드를 통해 확인하세요.
-              </Typography>
+              </p>
             )}
-          </CardContent>
+          </div>
         </Card>
       )}
 
-      <Divider sx={{ my: 3 }} />
+      <hr className={styles.divider} />
 
       {/* 사용 안내 */}
-      <Card variant="outlined">
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            💡 사용 안내
-          </Typography>
-          
-          <Typography variant="body2" color="text.secondary">
-            <strong>1. 데이터 개수 설정</strong><br/>
-            1개부터 10,000개까지 원하는 개수의 데이터를 생성할 수 있습니다.<br/><br/>
-            
-            <strong>2. 필터링 옵션</strong><br/>
-            카테고리, 그룹, 검색 키워드를 통해 원하는 데이터만 선별하여 다운로드할 수 있습니다.<br/><br/>
-            
-            <strong>3. 다운로드 형식</strong><br/>
-            • 기본: 단일 시트 엑셀 파일<br/>
-            • 다중 시트: 카테고리별로 분리된 여러 시트<br/>
-            • 템플릿: 업로드용 빈 양식<br/>
-            • 필터링: 설정한 조건에 맞는 데이터만<br/><br/>
-            
-            <strong>4. 파일명 규칙</strong><br/>
-            파일명에는 생성 날짜와 시간이 포함되어 중복을 방지합니다.
-          </Typography>
-        </CardContent>
+      <Card header={<h3 className={styles.cardTitle}>사용 안내</h3>}>
+        <div className={`${styles.stack} ${styles.muted}`}>
+          <div>
+            <h4 className={styles.subTitle}>1. 데이터 개수 설정</h4>
+            <p>1개부터 10,000개까지 원하는 개수의 데이터를 생성할 수 있습니다.</p>
+          </div>
+          <div>
+            <h4 className={styles.subTitle}>2. 필터링 옵션</h4>
+            <p>카테고리, 그룹, 검색 키워드를 통해 원하는 데이터만 선별하여 다운로드할 수 있습니다.</p>
+          </div>
+          <div>
+            <h4 className={styles.subTitle}>3. 다운로드 형식</h4>
+            <ul>
+              <li>기본: 단일 시트 엑셀 파일</li>
+              <li>다중 시트: 카테고리별로 분리된 여러 시트</li>
+              <li>템플릿: 업로드용 빈 양식</li>
+              <li>필터링: 설정한 조건에 맞는 데이터만</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className={styles.subTitle}>4. 파일명 규칙</h4>
+            <p>파일명에는 생성 날짜와 시간이 포함되어 중복을 방지합니다.</p>
+          </div>
+        </div>
       </Card>
-    </Box>
+    </section>
   );
 }

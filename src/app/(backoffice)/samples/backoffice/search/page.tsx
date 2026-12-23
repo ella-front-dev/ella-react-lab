@@ -2,21 +2,16 @@
 
 import React, { useState } from 'react';
 
-import {
-  Container,
-  Typography,
-  Button,
-  Box,
-  Tabs,
-  Tab,
-  Paper,
-  Alert
-} from '@mui/material';
+import { Button } from '@ella-ds/react';
 
 import ApiExcelDownload from '@/components/demo/ApiExcelDownload';
 import ExcelDownload from '@/components/demo/ExcelDownload';
 import SimpleExcelDownload from '@/components/demo/SimpleExcelDownload';
 import SearchPopup from '@/page-components/search/SearchPopup';
+
+import styles from '../samples.module.css';
+
+const TAB_LABELS = ['검색 팝업', '여러 API 선택', '클라이언트 데이터', '호출 예시'];
 
 /** 탭마다 무엇이 다른지 — 비슷해 보이는 화면이 3개인 이유를 화면에서 바로 알 수 있게 한다 */
 const TAB_DESCRIPTIONS = [
@@ -29,6 +24,7 @@ const TAB_DESCRIPTIONS = [
 export default function SearchPage() {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [tabValue, setTabValue] = useState(0);
+  const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleOpenPopup = () => {
     setIsPopupOpen(true);
@@ -43,60 +39,94 @@ export default function SearchPage() {
     setIsPopupOpen(false);
   };
 
-  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (newValue: number) => {
     setTabValue(newValue);
   };
 
+  // 탭 사이를 화살표·Home·End 키로 옮긴다 (WAI-ARIA tabs 패턴)
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const last = TAB_LABELS.length - 1;
+    let next: number | null = null;
+    if (e.key === 'ArrowRight') {
+next = tabValue === last ? 0 : tabValue + 1;
+} else if (e.key === 'ArrowLeft') {
+next = tabValue === 0 ? last : tabValue - 1;
+} else if (e.key === 'Home') {
+next = 0;
+} else if (e.key === 'End') {
+next = last;
+}
+    if (next !== null) {
+      e.preventDefault();
+      handleTabChange(next);
+      tabRefs.current[next]?.focus();
+    }
+  };
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        검색 & 엑셀 다운로드 데모
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        엑셀 다운로드 탭이 3개인 이유: 데이터를 <strong>어디서</strong> 가져오는지에 따라 필요한 UI 와
-        호출 방식이 달라져서, 세 경우를 따로 만들어 비교했다. 실제 다운로드 로직은 세 탭 모두
-        <code> src/lib/excelDownloader.ts </code> 하나를 공유한다.
-      </Typography>
+    <main className={styles.page}>
+      <header>
+        <h1 className={styles.title}>검색 &amp; 엑셀 다운로드 데모</h1>
+        <p className={styles.lead}>
+          엑셀 다운로드 탭이 3개인 이유: 데이터를 <strong>어디서</strong> 가져오는지에 따라 필요한 UI 와
+          호출 방식이 달라져서, 세 경우를 따로 만들어 비교했다. 실제 다운로드 로직은 세 탭 모두
+          <code className={styles.inlineCode}>src/lib/excelDownloader.ts</code> 하나를 공유한다.
+        </p>
+      </header>
 
-      <Paper sx={{ mt: 3 }}>
-        <Tabs value={tabValue} onChange={handleTabChange} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <Tab label="검색 팝업" />
-          <Tab label="여러 API 선택" />
-          <Tab label="클라이언트 데이터" />
-          <Tab label="호출 예시" />
-        </Tabs>
-
-        <Box sx={{ px: 3, pt: 2 }}>
-          <Alert severity="info" variant="outlined">
-            {TAB_DESCRIPTIONS[tabValue]}
-          </Alert>
-        </Box>
-
-        {tabValue === 0 && (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              구성항목 검색 팝업
-            </Typography>
-            <Button 
-              variant="contained" 
-              onClick={handleOpenPopup}
-              size="large"
+      <div>
+        <div role="tablist" aria-label="데모 종류" className={styles.tabs}>
+          {TAB_LABELS.map((label, i) => (
+            <button
+              key={label}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`search-tab-${i}`}
+              aria-selected={tabValue === i}
+              aria-controls={`search-panel-${i}`}
+              tabIndex={tabValue === i ? 0 : -1}
+              className={styles.tab}
+              onClick={() => handleTabChange(i)}
+              onKeyDown={handleTabKeyDown}
             >
-              구성항목 수정 팝업 열기
-            </Button>
-          </Box>
-        )}
+              {label}
+            </button>
+          ))}
+        </div>
 
-        {tabValue === 1 && <ApiExcelDownload />}
-        {tabValue === 2 && <ExcelDownload />}
-        {tabValue === 3 && <SimpleExcelDownload />}
-      </Paper>
+        <div
+          role="tabpanel"
+          id={`search-panel-${tabValue}`}
+          aria-labelledby={`search-tab-${tabValue}`}
+          className={styles.tabPanel}
+        >
+          <p className={styles.notice}>{TAB_DESCRIPTIONS[tabValue]}</p>
+
+          {tabValue === 0 && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>구성항목 검색 팝업</h2>
+              <div>
+                <Button size="lg" onClick={handleOpenPopup}>
+                  구성항목 수정 팝업 열기
+                </Button>
+              </div>
+            </section>
+          )}
+
+          {tabValue === 1 && <ApiExcelDownload />}
+          {tabValue === 2 && <ExcelDownload />}
+          {tabValue === 3 && <SimpleExcelDownload />}
+        </div>
+      </div>
 
       <SearchPopup
         open={isPopupOpen}
         onClose={handleClosePopup}
         onSelect={handleSelectItem}
       />
-    </Container>
+    </main>
   );
 }

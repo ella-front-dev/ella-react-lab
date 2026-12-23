@@ -1,0 +1,169 @@
+/* 엑셀·공통코드 데모 공통 스타일. 색은 @ella-ds 시맨틱 변수(--eds-*)만 쓴다 */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  color: var(--eds-color-text-primary);
+  font-family: var(--eds-font-family-base);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.subTitle {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.lead,
+.muted {
+  margin: 0;
+  color: var(--eds-color-text-secondary);
+}
+
+.muted {
+  font-size: 0.875rem;
+}
+
+.small {
+  font-size: 0.75rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rowEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.field {
+  min-width: 160px;
+}
+
+.fieldWide {
+  min-width: 240px;
+  flex: 1;
+}
+
+.divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--eds-color-border-default);
+}
+
+.code,
+.codeBlock pre {
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.codeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inlineCode {
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+.panel {
+  padding: 1rem;
+  border: 1px solid var(--eds-color-border-default);
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+}
+
+.notice,
+.noticeSuccess,
+.noticeDanger {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--eds-color-feedback-info-border);
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-feedback-info-bg);
+  color: var(--eds-color-feedback-info-text);
+  font-size: 0.875rem;
+}
+
+.noticeSuccess {
+  border-color: var(--eds-color-feedback-success-border);
+  background: var(--eds-color-feedback-success-bg);
+  color: var(--eds-color-feedback-success-text);
+}
+
+.noticeDanger {
+  border-color: var(--eds-color-feedback-danger-border);
+  background: var(--eds-color-feedback-danger-bg);
+  color: var(--eds-color-feedback-danger-text);
+}
+
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.radios legend {
+  margin-bottom: 0.25rem;
+  color: var(--eds-color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+}
+
+.radio input {
+  accent-color: var(--eds-color-action-primary-bg);
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 0;
+}

@@ -2,21 +2,7 @@
 
 import React, { useCallback, useEffect } from 'react';
 
-import {
-  Add as AddIcon,
-  Save as SaveIcon
-} from '@mui/icons-material';
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  CardHeader,
-  TextField,
-  Button,
-  Box,
-  Alert
-} from '@mui/material';
+import { Button, Card, Input } from '@ella-ds/react';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 
 import FormTextField from '@/components/FormTextField';
@@ -25,6 +11,8 @@ import { usePagePermissions } from '@/hooks/usePagePermissions';
 import GroupSection from '@/page-components/backoffice/GroupSection';
 import { FormData } from '@/types/form';
 import { PageMode, MODE_TITLES, MODE_BUTTON_TEXTS } from '@/types/pageMode';
+
+import styles from './samples.module.css';
 
 // 렌더링 부하 확인용 대량 데이터 생성
 // 그룹 10개, 컴포넌트 100개, 답변 3개
@@ -309,72 +297,51 @@ export default function BackofficePage({
 
   const watchedData = watch();
 
+  const errorCount = Object.keys(errors).length;
+
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
-      {/* 🚀 MUI 애니메이션 CSS (펄스 효과만 유지) */}
-      <style>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.6; }
-        }
-      `}</style>
-      
-      <Typography variant="h4" gutterBottom>
-        {pageTitle} - 설문 폼 관리 ⚡
-      </Typography>
+    <main className={styles.page}>
+      <h1 className={styles.title}>
+        {pageTitle} - 설문 폼 관리
+      </h1>
 
       {/* 모드 표시 및 전환 */}
-      <Box sx={{ mb: 2, p: 2, backgroundColor: 'info.light', borderRadius: 1 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="body2" color="info.contrastText">
-            <strong>현재 모드:</strong> {pageTitle} 
-            {mode === 'update' && ' (기존 항목 삭제 불가, 일부 필드만 수정 가능)'}
-          </Typography>
-          
-          {/* 테스트용 모드 전환 버튼 */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Button 
-              size="small" 
-              variant={mode === 'register' ? 'contained' : 'outlined'}
-              onClick={() => setMode('register')}
-            >
-              등록
-            </Button>
-            <Button 
-              size="small" 
-              variant={mode === 'edit' ? 'contained' : 'outlined'}
-              onClick={() => setMode('edit')}
-            >
-              수정
-            </Button>
-            <Button 
-              size="small" 
-              variant={mode === 'update' ? 'contained' : 'outlined'}
-              onClick={() => setMode('update')}
-            >
-              업데이트
-            </Button>
-          </Box>
-        </Box>
-      </Box>
+      <div className={`${styles.notice} ${styles.headerRow}`}>
+        <span>
+          <strong>현재 모드:</strong> {pageTitle}
+          {mode === 'update' && ' (기존 항목 삭제 불가, 일부 필드만 수정 가능)'}
+        </span>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+        {/* 테스트용 모드 전환 버튼 */}
+        <div className={styles.row} role="group" aria-label="모드 전환">
+          {(['register', 'edit', 'update'] as const).map((m) => (
+            <Button
+              key={m}
+              type="button"
+              size="sm"
+              variant={mode === m ? 'primary' : 'secondary'}
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              {m === 'register' ? '등록' : m === 'edit' ? '수정' : '업데이트'}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className={styles.stack} noValidate>
         {/* 서식 제목 */}
-        <Card sx={{ mb: 3 }}>
-          <CardHeader title="📝 서식 정보" />
-          <CardContent>
+        <Card header={<h2 className={styles.sectionTitle}>서식 정보</h2>}>
+          <div className={styles.stack}>
             {/* 1. 기본 Controller 패턴 */}
             <Controller
               name="title"
               control={control}
               render={({ field, fieldState }) => (
-                <TextField
+                <Input
                   {...field}
                   label="서식 제목"
-                  fullWidth
-                  error={!!fieldState.error}
-                  helperText={fieldState.error?.message}
-                  sx={{ mb: 2 }}
+                  errorMessage={fieldState.error?.message}
                   placeholder="예: 고객 만족도 설문"
                 />
               )}
@@ -386,10 +353,6 @@ export default function BackofficePage({
               control={control}
               label="서식 제목 (커스텀 컴포넌트)"
               placeholder="커스텀 컴포넌트로 간소화"
-              textFieldProps={{ 
-                fullWidth: true, 
-                sx: { mb: 2 } 
-              }}
             />
 
             {/* 2. 추가 검증 규칙과 함께 */}
@@ -406,42 +369,31 @@ export default function BackofficePage({
                 }
               }}
               render={({ field, fieldState }) => (
-                <TextField
+                <Input
                   {...field}
                   label="서식 제목 (추가 검증)"
-                  fullWidth
-                  error={!!fieldState.error}
-                  helperText={fieldState.error?.message}
-                  sx={{ mb: 2 }}
+                  errorMessage={fieldState.error?.message}
+                  // 실시간 검증 상태 표시 (MUI의 success 색 대신 도움말로)
+                  helperText={fieldState.isDirty && !fieldState.error ? '검증 통과' : undefined}
                   placeholder="추가 검증 규칙 적용"
-                  // 실시간 검증 상태 표시
-                  color={fieldState.isDirty && !fieldState.error ? "success" : "primary"}
                 />
               )}
             />
 
             {/* Controller 다양한 패턴 예시 (실제 FormData 필드 사용) */}
-            <Box sx={{ mb: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
-              <Typography variant="h6" sx={{ mb: 2 }}>
-                🎯 Controller 사용 패턴 가이드
-              </Typography>
-              
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                현재 FormData의 실제 필드들을 사용한 Controller 패턴들:
-              </Typography>
+            <section className={styles.subPanel}>
+              <h3 className={styles.subTitle}>Controller 사용 패턴 가이드</h3>
+              <p className={styles.muted}>현재 FormData의 실제 필드들을 사용한 Controller 패턴들:</p>
 
               {/* 1. 기본 필드 - 이벤트 핸들러 추가 */}
               <Controller
                 name="title"
                 control={control}
                 render={({ field, fieldState }) => (
-                  <TextField
+                  <Input
                     {...field}
                     label="제목 (이벤트 핸들러 포함)"
-                    fullWidth
-                    sx={{ mb: 2 }}
-                    error={!!fieldState.error}
-                    helperText={fieldState.error?.message}
+                    errorMessage={fieldState.error?.message}
                     // Controller 의 field 를 유지한 채 핸들러를 덧붙이는 예시
                     onFocus={() => setTitleFieldEvent('focus')}
                     onBlur={() => setTitleFieldEvent('blur')}
@@ -452,161 +404,88 @@ export default function BackofficePage({
                   />
                 )}
               />
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
-                마지막 이벤트: {titleFieldEvent || '아직 없음'}
-              </Typography>
+              <p className={styles.muted}>마지막 이벤트: {titleFieldEvent || '아직 없음'}</p>
 
               {/* 2. 조건부 렌더링 */}
               <Controller
                 name="title"
                 control={control}
                 render={({ field, fieldState, formState }) => (
-                  <Box>
-                    <TextField
-                      {...field}
-                      label="제목 (상태 표시)"
-                      fullWidth
-                      sx={{ mb: 1 }}
-                      color={fieldState.isDirty ? "warning" : "primary"}
-                    />
-                    <Typography variant="caption" color="text.secondary">
-                      상태: {fieldState.isDirty ? '수정됨' : '원본'} | 
+                  <div>
+                    <Input {...field} label="제목 (상태 표시)" />
+                    <p className={styles.muted}>
+                      상태: {fieldState.isDirty ? '수정됨' : '원본'} |
                       검증: {fieldState.invalid ? '실패' : '성공'} |
                       전체폼: {formState.isValid ? '유효' : '무효'}
-                    </Typography>
-                  </Box>
+                    </p>
+                  </div>
                 )}
               />
-            </Box>
-            
-            <Box display="flex" gap={2} flexWrap="wrap">
-              <Button
-                type="button"
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={addGroup}
-                disabled={!permissions.canAdd}
-              >
+            </section>
+
+            <div className={styles.row}>
+              <Button type="button" variant="secondary" prefix="+" onClick={addGroup} disabled={!permissions.canAdd}>
                 그룹 추가
               </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                color="secondary"
-                onClick={loadSampleData}
-              >
-                📊 대량 샘플 로드 (그룹 10개)
+              <Button type="button" variant="secondary" onClick={loadSampleData}>
+                대량 샘플 로드 (그룹 10개)
               </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                color="warning"
-                onClick={handleResetForm}
-              >
-                🔄 폼 초기화
+              <Button type="button" variant="secondary" onClick={handleResetForm}>
+                폼 초기화
               </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                color="info"
-                onClick={validateAllFields}
-              >
-                🔍 전체 검증 테스트
+              <Button type="button" variant="secondary" onClick={validateAllFields}>
+                전체 검증 테스트
               </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                color="success"
-                onClick={sortBySequence}
-              >
-                🔢 채번 순서 정렬
+              <Button type="button" variant="secondary" onClick={sortBySequence}>
+                채번 순서 정렬
               </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                color="error"
-                onClick={checkDuplicationReport}
-              >
-                🔍 코드 중복 체크
+              <Button type="button" variant="secondary" onClick={checkDuplicationReport}>
+                코드 중복 체크
               </Button>
-              <Button
-                type="submit"
-                variant="contained"
-                startIcon={<SaveIcon />}
-                color="primary"
-                disabled={!isValid && Object.keys(errors).length > 0}
-              >
-{buttonText}
+              <Button type="submit" disabled={!isValid && errorCount > 0}>
+                {buttonText}
               </Button>
-            </Box>
+            </div>
 
             {/* 검증 상태 표시 */}
-            <Box sx={{ mt: 2, mb: 2 }}>
-              <Alert 
-                severity={isValid ? "success" : "warning"} 
-                sx={{ mb: 1 }}
-              >
-                {isValid 
-                  ? "✅ 모든 필드가 유효합니다!" 
-                  : `⚠️ ${Object.keys(errors).length}개 필드에 오류가 있습니다.`
-                }
-              </Alert>
-              
-              {/* 상세 에러 표시 */}
-              {Object.keys(errors).length > 0 && (
-                <Alert severity="error">
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>오류 상세:</strong>
-                  </Typography>
-                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
-                    {Object.entries(errors).map(([key, error]) => (
-                      <li key={key}>
-                        <code>{key}</code>: {error?.message || '알 수 없는 오류'}
-                      </li>
-                    ))}
-                  </ul>
-                </Alert>
-              )}
-            </Box>
+            <div className={isValid ? styles.noticeSuccess : styles.notice} role="status">
+              {isValid
+                ? "모든 필드가 유효합니다."
+                : `${errorCount}개 필드에 오류가 있습니다.`
+              }
+            </div>
 
-            {/* 기존 전체 폼 에러 (호환성 유지) */}
-            {Object.keys(errors).length > 0 && (
-              <Alert severity="error" sx={{ mt: 2, display: 'none' }}>
-                ❌ 폼에 오류가 있습니다. 모든 필수 항목을 확인해주세요.
-                <Box component="ul" sx={{ mt: 1, pl: 2 }}>
-                  {errors.title && <li>서식 제목이 필요합니다</li>}
-                  {errors.groups && <li>그룹 정보에 오류가 있습니다</li>}
-                </Box>
-              </Alert>
+            {/* 상세 에러 표시 */}
+            {errorCount > 0 && (
+              <div className={styles.noticeDanger}>
+                <strong>오류 상세:</strong>
+                <ul className={styles.list}>
+                  {Object.entries(errors).map(([key, error]) => (
+                    <li key={key}>
+                      <code>{key}</code>: {error?.message || '알 수 없는 오류'}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             {/* 성공 표시 */}
-            {Object.keys(errors).length === 0 && watchedData.title && (
-              <Alert severity="success" sx={{ mt: 2 }}>
-                ✅ 모든 필드가 올바르게 입력되었습니다!
-              </Alert>
+            {errorCount === 0 && watchedData.title && (
+              <div className={styles.noticeSuccess}>모든 필드가 올바르게 입력되었습니다.</div>
             )}
-          </CardContent>
+          </div>
         </Card>
-
-
 
         {/* 그룹 렌더링 (가상화 없음 — 각 GroupSection 은 React.memo 로 감싸져 있다) */}
         {groups.length === 0 ? (
           // 빈 상태 처리
-          <Card sx={{ mb: 3 }}>
-            <CardContent sx={{ textAlign: 'center', py: 4 }}>
-              <Typography color="text.secondary" sx={{ mb: 2 }}>
-                📋 아직 그룹이 없습니다
-              </Typography>
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={addGroup}
-              >
+          <Card>
+            <div className={styles.empty}>
+              <p className={styles.muted}>아직 그룹이 없습니다</p>
+              <Button type="button" variant="secondary" prefix="+" onClick={addGroup}>
                 첫 번째 그룹 추가하기
               </Button>
-            </CardContent>
+            </div>
           </Card>
         ) : (
           // 전체 그룹을 그대로 렌더링
@@ -629,21 +508,11 @@ export default function BackofficePage({
       </form>
 
       {/* JSON 미리보기 */}
-      <Card sx={{ mt: 4 }}>
-        <CardHeader title="🔍 실시간 데이터 미리보기" />
-        <CardContent>
-          <pre style={{ 
-            fontSize: '12px', 
-            overflow: 'auto', 
-            maxHeight: '300px',
-            backgroundColor: '#f5f5f5',
-            padding: '16px',
-            borderRadius: '4px'
-          }}>
-            {JSON.stringify(watchedData, null, 2)}
-          </pre>
-        </CardContent>
+      <Card header={<h2 className={styles.sectionTitle}>실시간 데이터 미리보기</h2>}>
+        <pre className={`${styles.code} ${styles.scrollBox}`}>
+          {JSON.stringify(watchedData, null, 2)}
+        </pre>
       </Card>
-    </Container>
+    </main>
   );
 }

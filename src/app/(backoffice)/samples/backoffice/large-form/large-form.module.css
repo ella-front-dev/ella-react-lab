@@ -1,0 +1,77 @@
+/* 대용량 서식 편집 실험 화면. 색은 @ella-ds 시맨틱 변수(--eds-*)만 쓴다 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  color: var(--eds-color-text-primary);
+  font-family: var(--eds-font-family-base);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.toolbar {
+  display: block;
+}
+
+.toolbarRow,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--eds-color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--eds-color-border-default);
+}
+
+.list,
+.children {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.children {
+  margin-top: 0.5rem;
+}
+
+.component {
+  padding: 0.5rem;
+  border: 1px dashed var(--eds-color-border-default);
+  border-radius: var(--eds-radius-control);
+}
+
+.answer {
+  padding: 0.25rem 0.5rem 0.5rem;
+  border: 1px solid var(--eds-color-border-default);
+  border-radius: var(--eds-radius-control);
+}
+
+.subs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.w110 { width: 110px; }
+.w120 { width: 120px; }
+.w130 { width: 130px; }
+.w140 { width: 140px; }
+.w160 { width: 160px; }
+.w200 { width: 200px; }
+.w240 { min-width: 240px; }

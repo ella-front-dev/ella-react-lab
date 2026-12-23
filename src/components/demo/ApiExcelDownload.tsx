@@ -2,32 +2,12 @@
 
 import React, { useState } from 'react';
 
-import {
-  Download,
-  Api,
-  TableView
-} from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Alert,
-  Chip,
-  CircularProgress,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper
-} from '@mui/material';
+import { Button, Card, Checkbox, Table, type TableColumn } from '@ella-ds/react';
 
 import { demoDataSets } from '@/components/demo/excelDemoData';
 import { downloadDataAsExcel, downloadDataAsMultiSheetExcel } from '@/lib/excelDownloader';
+
+import styles from './demo.module.css';
 
 // API 데이터 타입 정의
 interface ApiDataType {
@@ -202,155 +182,96 @@ export default function ApiExcelDownload() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        🔗 API 데이터 엑셀 다운로드
-      </Typography>
+    <section className={styles.root} aria-labelledby="api-excel-title">
+      <h2 id="api-excel-title" className={styles.title}>API 데이터 엑셀 다운로드</h2>
 
       {/* API 선택 영역 */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Typography variant="h6">
-              📋 API 선택 ({selectedApis.length}/{availableApis.length})
-            </Typography>
-            <Button
-              variant="outlined"
-              onClick={handleSelectAll}
-              size="small"
-            >
+      <Card
+        header={
+          <div className={styles.row}>
+            <h3 className={styles.cardTitle}>API 선택 ({selectedApis.length}/{availableApis.length})</h3>
+            <Button variant="secondary" size="sm" onClick={handleSelectAll}>
               {selectedApis.length === availableApis.length ? '전체 해제' : '전체 선택'}
             </Button>
-          </Box>
-          
-          <Stack spacing={2}>
-            {availableApis.map((api) => (
-              <Card
-                key={api.id}
-                variant="outlined"
-                sx={{
-                  cursor: 'pointer',
-                  border: selectedApis.includes(api.id) ? 2 : 1,
-                  borderColor: selectedApis.includes(api.id) ? 'primary.main' : 'divider',
-                  '&:hover': { borderColor: 'primary.main' }
-                }}
-                onClick={() => handleApiSelection(api.id)}
-              >
-                <CardContent sx={{ p: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Box>
-                      <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-                        {api.name}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {api.endpoint} - {api.description}
-                      </Typography>
-                    </Box>
-                    {selectedApis.includes(api.id) && (
-                      <Chip label="선택됨" color="primary" size="small" />
-                    )}
-                  </Box>
-                </CardContent>
-              </Card>
-            ))}
-          </Stack>
-        </CardContent>
+          </div>
+        }
+      >
+        <div className={styles.stack}>
+          {availableApis.map((api) => (
+            <div key={api.id} className={styles.panel}>
+              <Checkbox
+                label={api.name}
+                helperText={`${api.endpoint} - ${api.description}`}
+                checked={selectedApis.includes(api.id)}
+                onChange={() => handleApiSelection(api.id)}
+              />
+            </div>
+          ))}
+        </div>
       </Card>
 
       {/* 다운로드 옵션 */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            📥 다운로드 옵션
-          </Typography>
-          
-          <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ mb: 2 }}>
+      <Card header={<h3 className={styles.cardTitle}>다운로드 옵션</h3>}>
+        <div className={styles.stack}>
+          <div className={styles.row}>
             <Button
-              variant="outlined"
-              startIcon={<Api />}
+              variant="secondary"
               onClick={handlePreview}
               disabled={isLoading || selectedApis.length === 0}
+              loading={isLoading}
             >
-              {isLoading ? <CircularProgress size={20} /> : '데이터 미리보기'}
+              데이터 미리보기
             </Button>
-            
             <Button
-              variant="contained"
-              startIcon={<Download />}
               onClick={handleSingleSheetDownload}
               disabled={isLoading || selectedApis.length === 0}
+              loading={isLoading}
             >
-              {isLoading ? <CircularProgress size={20} /> : '통합 시트 다운로드'}
+              통합 시트 다운로드
             </Button>
-            
             <Button
-              variant="contained"
-              color="secondary"
-              startIcon={<TableView />}
               onClick={handleMultiSheetDownload}
               disabled={isLoading || selectedApis.length === 0}
+              loading={isLoading}
             >
-              {isLoading ? <CircularProgress size={20} /> : '다중 시트 다운로드'}
+              다중 시트 다운로드
             </Button>
-          </Stack>
+          </div>
 
-          <Alert severity="info">
-            <Typography variant="body2">
-              • <strong>데이터 미리보기</strong>: 선택한 API의 데이터 샘플을 확인합니다<br/>
-              • <strong>통합 시트 다운로드</strong>: 모든 선택된 API 데이터를 하나의 시트에 통합<br/>
-              • <strong>다중 시트 다운로드</strong>: 각 API별로 별도 시트를 생성하여 다운로드
-            </Typography>
-          </Alert>
-        </CardContent>
+          <ul className={styles.notice}>
+            <li><strong>데이터 미리보기</strong>: 선택한 API의 데이터 샘플을 확인합니다</li>
+            <li><strong>통합 시트 다운로드</strong>: 모든 선택된 API 데이터를 하나의 시트에 통합</li>
+            <li><strong>다중 시트 다운로드</strong>: 각 API별로 별도 시트를 생성하여 다운로드</li>
+          </ul>
+        </div>
       </Card>
 
       {/* 데이터 미리보기 */}
       {Object.keys(previewData).length > 0 && (
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              👁️ 데이터 미리보기
-            </Typography>
-            
+        <Card header={<h3 className={styles.cardTitle}>데이터 미리보기</h3>}>
+          <div className={styles.stack}>
             {Object.entries(previewData).map(([apiId, data]) => {
               const apiInfo = availableApis.find(api => api.id === apiId);
+              const caption = `${apiInfo?.name ?? apiId} (${data.length}개 샘플)`;
+              const columns: TableColumn[] = data.length > 0
+                ? Object.keys(data[0]).map((key) => ({
+                    key,
+                    header: key,
+                    render: (row) => {
+                      const value = row[key];
+
+                      return typeof value === 'object' ? JSON.stringify(value) : String(value);
+                    },
+                  }))
+                : [];
 
               return (
-                <Box key={apiId} sx={{ mb: 3 }}>
-                  <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 'bold' }}>
-                    {apiInfo?.name} ({data.length}개 샘플)
-                  </Typography>
-                  
-                  <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 300 }}>
-                    <Table size="small">
-                      <TableHead>
-                        <TableRow>
-                          {data.length > 0 && Object.keys(data[0]).map((key) => (
-                            <TableCell key={key} sx={{ fontWeight: 'bold' }}>
-                              {key}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {data.map((row, index) => (
-                          <TableRow key={index}>
-                            {Object.values(row).map((value, cellIndex) => (
-                              <TableCell key={cellIndex}>
-                                {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-                              </TableCell>
-                            ))}
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
-                </Box>
+                <Table key={apiId} caption={caption} density="compact" columns={columns} rows={data} />
               );
             })}
-          </CardContent>
+          </div>
         </Card>
       )}
-    </Box>
+    </section>
   );
 }

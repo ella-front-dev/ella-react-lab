@@ -2,21 +2,7 @@
 
 import React from 'react';
 
-import {
-  Download,
-  TableView,
-  Api
-} from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Alert,
-  Divider
-} from '@mui/material';
+import { Button, Card } from '@ella-ds/react';
 
 import { downloadDemoSingleSheet, downloadDemoMultiSheet } from '@/components/demo/excelDemoData';
 import {
@@ -26,6 +12,8 @@ import {
   downloadMultipleApis,
   type ApiEndpoint
 } from '@/lib/excelDownloader';
+
+import styles from './demo.module.css';
 
 export default function SimpleExcelDownload() {
   
@@ -116,105 +104,47 @@ export default function SimpleExcelDownload() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        🚀 간편 엑셀 다운로드
-      </Typography>
-      <Typography variant="body1" color="text.secondary" gutterBottom>
-        TypeScript 유틸리티를 사용한 간단한 API 데이터 엑셀 다운로드
-      </Typography>
+    <section className={styles.root} aria-labelledby="simple-excel-title">
+      <header>
+        <h2 id="simple-excel-title" className={styles.title}>간편 엑셀 다운로드</h2>
+        <p className={styles.lead}>TypeScript 유틸리티를 사용한 간단한 API 데이터 엑셀 다운로드</p>
+      </header>
 
       {/* 실제 API 사용 예시 */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            📡 실제 API 데이터 다운로드
-          </Typography>
-          
-          <Stack spacing={2} direction="row" flexWrap="wrap">
-            <Button
-              variant="contained"
-              startIcon={<Download />}
-              onClick={handleSingleApiDownload}
-            >
-              단일 API 다운로드
-            </Button>
-            
-            <Button
-              variant="contained"
-              color="secondary"
-              startIcon={<Api />}
-              onClick={handleMultiApiDownload}
-            >
-              통합 API 다운로드
-            </Button>
-            
-            <Button
-              variant="contained"
-              color="success"
-              startIcon={<TableView />}
-              onClick={handleMultiSheetDownload}
-            >
-              다중 시트 다운로드
-            </Button>
-            
-            <Button
-              variant="outlined"
-              onClick={handleAdvancedDownload}
-            >
-              고급 옵션 다운로드
-            </Button>
-          </Stack>
-
-          <Alert severity="info" sx={{ mt: 2 }}>
+      <Card header={<h3 className={styles.cardTitle}>실제 API 데이터 다운로드</h3>}>
+        <div className={styles.stack}>
+          <div className={styles.row}>
+            <Button onClick={handleSingleApiDownload}>단일 API 다운로드</Button>
+            <Button onClick={handleMultiApiDownload}>통합 API 다운로드</Button>
+            <Button onClick={handleMultiSheetDownload}>다중 시트 다운로드</Button>
+            <Button variant="secondary" onClick={handleAdvancedDownload}>고급 옵션 다운로드</Button>
+          </div>
+          <p className={styles.notice}>
             실제 환경에서는 /api/* 엔드포인트에서 데이터를 가져와 다운로드합니다.
-          </Alert>
-        </CardContent>
+          </p>
+        </div>
       </Card>
 
-      <Divider sx={{ my: 3 }} />
+      <hr className={styles.divider} />
 
       {/* Mock 데이터 테스트 */}
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            🧪 Mock 데이터 테스트
-          </Typography>
-          
-          <Stack spacing={2} direction="row" flexWrap="wrap">
-            <Button
-              variant="outlined"
-              startIcon={<Download />}
-              onClick={handleTestSingleDownload}
-            >
-              Mock 단일 다운로드
-            </Button>
-            
-            <Button
-              variant="outlined"
-              startIcon={<TableView />}
-              onClick={handleTestMultiSheetDownload}
-            >
-              Mock 다중 시트 다운로드
-            </Button>
-          </Stack>
-
-          <Alert severity="success" sx={{ mt: 2 }}>
+      <Card header={<h3 className={styles.cardTitle}>Mock 데이터 테스트</h3>}>
+        <div className={styles.stack}>
+          <div className={styles.row}>
+            <Button variant="secondary" onClick={handleTestSingleDownload}>Mock 단일 다운로드</Button>
+            <Button variant="secondary" onClick={handleTestMultiSheetDownload}>Mock 다중 시트 다운로드</Button>
+          </div>
+          <p className={styles.noticeSuccess}>
             Mock 데이터를 사용하여 실제 API 없이도 테스트할 수 있습니다.
-          </Alert>
-        </CardContent>
+          </p>
+        </div>
       </Card>
 
       {/* 사용법 안내 */}
-      <Card sx={{ mt: 3 }} variant="outlined">
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            💡 컴포넌트에서 사용법
-          </Typography>
-          
-          <Box sx={{ '& pre': { fontSize: '12px', overflow: 'auto', p: 2, bgcolor: 'grey.100', borderRadius: 1, mb: 2 } }}>
-            <Typography variant="subtitle2" gutterBottom>1. 간단한 사용:</Typography>
-            <pre>{`import { downloadApiData, downloadMultiApiData } from '@/lib/excelDownloader';
+      <Card header={<h3 className={styles.cardTitle}>컴포넌트에서 사용법</h3>}>
+        <div className={styles.codeBlock}>
+          <h4 className={styles.subTitle}>1. 간단한 사용:</h4>
+          <pre>{`import { downloadApiData, downloadMultiApiData } from '@/lib/excelDownloader';
 
 // 단일 API 다운로드
 await downloadApiData('/api/users', 'users_report');
@@ -226,8 +156,8 @@ const apis = [
 ];
 await downloadMultiApiData(apis, 'integrated_report');`}</pre>
 
-            <Typography variant="subtitle2" gutterBottom>2. 고급 옵션 사용:</Typography>
-            <pre>{`import { downloadMultipleApis } from '@/lib/excelDownloader';
+          <h4 className={styles.subTitle}>2. 고급 옵션 사용:</h4>
+          <pre>{`import { downloadMultipleApis } from '@/lib/excelDownloader';
 
 // 상세 옵션 설정
 await downloadMultipleApis(apiEndpoints, {
@@ -237,16 +167,15 @@ await downloadMultipleApis(apiEndpoints, {
   autoWidth: true
 });`}</pre>
 
-            <Typography variant="subtitle2" gutterBottom>3. 에러 처리:</Typography>
-            <pre>{`try {
+          <h4 className={styles.subTitle}>3. 에러 처리:</h4>
+          <pre>{`try {
   await downloadApiData('/api/users');
   alert('다운로드 완료!');
 } catch (error) {
   alert('다운로드 중 오류가 발생했습니다.');
 }`}</pre>
-          </Box>
-        </CardContent>
+        </div>
       </Card>
-    </Box>
+    </section>
   );
 }

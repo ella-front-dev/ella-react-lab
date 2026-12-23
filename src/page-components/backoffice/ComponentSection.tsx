@@ -1,17 +1,6 @@
 import React from 'react';
 
-import {
-  Add as AddIcon,
-  Delete as DeleteIcon
-} from '@mui/icons-material';
-import {
-  Box,
-  IconButton,
-  TextField,
-  Button,
-  Paper,
-  Chip
-} from '@mui/material';
+import { Badge, Button, Input } from '@ella-ds/react';
 import { Control, FieldErrors, useFieldArray, Controller } from 'react-hook-form';
 import { UseFormGetValues, UseFormSetValue } from 'react-hook-form';
 
@@ -19,6 +8,8 @@ import AnswerSection from './AnswerSection';
 
 import { FormData } from '@/types/form';
 import { PagePermissions, canDeleteItemByIndex } from '@/types/pageMode';
+
+import styles from './sections.module.css';
 
 interface ComponentSectionProps {
   control: Control<FormData>;
@@ -74,69 +65,63 @@ function ComponentSection({
   };
 
   return (
-    <Paper elevation={1} sx={{ p: 2, mb: 2, bgcolor: '#fafafa' }}>
-      <Box display="flex" alignItems="center" gap={2} sx={{ mb: 2 }}>
-        <Chip label="🔧 구성" color="secondary" size="small" />
-        
+    <div className={styles.component}>
+      <div className={styles.headerRow}>
+        <Badge>구성</Badge>
+
         {/* 컴포넌트 순번 */}
         <Controller
           name={`groups.${groupIndex}.components.${componentIndex}.seq`}
           control={control}
           render={({ field }) => (
-            <TextField
-              {...field}
-              type="number"
-              label="순번"
-              variant="outlined"
-              size="small"
-              error={!!componentError?.seq}
-              helperText={componentError?.seq?.message}
-              sx={{ width: 80 }}
-            />
+            <div className={styles.seq}>
+              <Input
+                {...field}
+                value={field.value ?? ''}
+                type="number"
+                label="순번"
+                size="sm"
+                errorMessage={componentError?.seq?.message}
+              />
+            </div>
           )}
         />
-        
+
         {/* 컴포넌트 이름 */}
         <Controller
           name={`groups.${groupIndex}.components.${componentIndex}.name`}
           control={control}
           render={({ field }) => (
-            <TextField
-              {...field}
-              label="구성명"
-              variant="outlined"
-              size="small"
-              error={!!componentError?.name}
-              helperText={componentError?.name?.message}
-              sx={{ flexGrow: 1 }}
-              placeholder="예: 만족도 평가"
-            />
+            <div className={styles.grow}>
+              <Input
+                {...field}
+                label="구성명"
+                size="sm"
+                errorMessage={componentError?.name?.message}
+                placeholder="예: 만족도 평가"
+              />
+            </div>
           )}
         />
 
         {/* 답변 추가 버튼 */}
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={addAnswer}
-          startIcon={<AddIcon />}
-          title="답변 추가"
-        >
+        <Button type="button" variant="secondary" size="sm" prefix="+" onClick={addAnswer}>
           답변 추가
         </Button>
 
         {/* 컴포넌트 삭제 버튼 */}
         {canDeleteItemByIndex(permissions, `groups.${groupIndex}.components`, componentIndex, initialData) && (
-          <IconButton
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
             onClick={onRemove}
-            color="error"
-            size="small"
             title={permissions.canDeleteExisting ? "컴포넌트 삭제" : "새로 추가한 컴포넌트만 삭제 가능"}
           >
-            <DeleteIcon />
-          </IconButton>
+            구성 삭제
+          </Button>
         )}
-      </Box>
+      </div>
 
       {/* 실제 답변들을 모두 렌더링 */}
       {answers.map((answer, answerIndex) => {
@@ -160,37 +145,32 @@ function ComponentSection({
           console.error(`❌ 답변 ${answerIndex} 렌더링 실패:`, error);
 
           return (
-            <Box key={`error-${answerIndex}`} sx={{ p: 2, bgcolor: 'error.light', color: 'error.contrastText', borderRadius: 1 }}>
+            <div key={`error-${answerIndex}`} className={styles.error} role="alert">
               답변 렌더링 오류: {error instanceof Error ? error.message : '알 수 없는 오류'}
-            </Box>
+            </div>
           );
         }
       })}
 
       {/* 답변이 없을 때 안내 메시지 */}
       {answers.length === 0 && (
-        <Box sx={{ p: 2, bgcolor: 'grey.50', borderRadius: 1, textAlign: 'center' }}>
-          <Chip label="📝 답변이 없습니다" color="default" size="small" sx={{ mb: 1 }} />
-          <Box sx={{ fontSize: '14px', color: 'text.secondary' }}>
-            답변 추가 버튼을 클릭하여 답변을 추가해보세요
-          </Box>
-        </Box>
+        <div className={styles.empty}>
+          <p className={styles.muted}>답변이 없습니다. 답변 추가 버튼을 클릭하여 답변을 추가해보세요</p>
+        </div>
       )}
-    </Paper>
+    </div>
   );
   } catch (error) {
     console.error(`❌ ComponentSection 렌더링 오류 (그룹 ${groupIndex}, 컴포넌트 ${componentIndex}):`, error);
 
     return (
-      <Paper elevation={1} sx={{ p: 2, mb: 2, bgcolor: 'error.light' }}>
-        <Box sx={{ color: 'error.contrastText' }}>
-          컴포넌트 렌더링 오류가 발생했습니다.
-          <br />
-          그룹: {groupIndex}, 컴포넌트: {componentIndex}
-          <br />
-          오류: {error instanceof Error ? error.message : '알 수 없는 오류'}
-        </Box>
-      </Paper>
+      <div className={styles.error} role="alert">
+        컴포넌트 렌더링 오류가 발생했습니다.
+        <br />
+        그룹: {groupIndex}, 컴포넌트: {componentIndex}
+        <br />
+        오류: {error instanceof Error ? error.message : '알 수 없는 오류'}
+      </div>
     );
   }
 }

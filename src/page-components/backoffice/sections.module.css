@@ -1,0 +1,149 @@
+/* 설문 폼 그룹·구성·답변 섹션. 색은 @ella-ds 시맨틱 변수(--eds-*)만 쓴다 */
+.card {
+  display: block;
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.headerRow > :global(.eds-badge) {
+  margin-top: 1.75rem;
+}
+
+.headerRow > :global(.eds-button) {
+  margin-top: 1.5rem;
+}
+
+.seq {
+  width: 6rem;
+}
+
+.code {
+  width: 10rem;
+}
+
+.count {
+  min-width: 9rem;
+}
+
+.grow {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.upper input {
+  text-transform: uppercase;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+}
+
+.details {
+  border: 1px solid var(--eds-color-border-default);
+  border-radius: var(--eds-radius-control);
+}
+
+.detailsToggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+  color: var(--eds-color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.detailsToggle:hover {
+  background: var(--eds-color-action-secondary-bg-hover);
+}
+
+.detailsToggle:focus-visible {
+  outline: 2px solid var(--eds-color-border-focus);
+  outline-offset: 1px;
+}
+
+.detailsLabel {
+  font-weight: 700;
+}
+
+.chevron {
+  margin-left: auto;
+  color: var(--eds-color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.detailsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.detailsBody[hidden] {
+  display: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.component {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--eds-color-border-default);
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-surface);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-left: 1rem;
+}
+
+.subAnswer {
+  margin-left: 2rem;
+}
+
+.empty {
+  padding: 1rem;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+  text-align: center;
+}
+
+.muted {
+  margin: 0;
+  color: var(--eds-color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.error {
+  padding: 1rem;
+  border: 1px solid var(--eds-color-feedback-danger-border);
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-feedback-danger-bg);
+  color: var(--eds-color-feedback-danger-text);
+}

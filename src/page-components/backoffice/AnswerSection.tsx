@@ -1,23 +1,14 @@
 import React from 'react';
 
-import { Delete as DeleteIcon } from '@mui/icons-material';
-import {
-  Box,
-  IconButton,
-  TextField,
-  Chip,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  FormHelperText
-} from '@mui/material';
+import { Badge, Button, Input, Select } from '@ella-ds/react';
 import { Control, FieldErrors, useFieldArray, Controller } from 'react-hook-form';
 
 import { useCodeDuplicationCheck } from '@/hooks/useCodeDuplicationCheck';
 import { rhfRules } from '@/hooks/useCustomValidation';
 import { FormData } from '@/types/form';
 import { PagePermissions, canDeleteItemByIndex } from '@/types/pageMode';
+
+import styles from './sections.module.css';
 
 interface AnswerSectionProps {
   control: Control<FormData>;
@@ -104,109 +95,96 @@ return 0;
 
   const answerError = errors?.groups?.[groupIndex]?.components?.[componentIndex]?.answers?.[answerIndex];
 
+  // 하위답변 개수 선택지: 기존 삭제 불가시 초기 개수가 최소값, 최대 10개
+  const subAnswerCountOptions = (() => {
+    const initialCount = getInitialSubAnswerCount();
+    const minAllowed = permissions.canDeleteExisting ? 0 : initialCount;
+    const maxAllowed = 10;
+    const options = [];
+    for (let count = minAllowed; count <= maxAllowed; count++) {
+      options.push({ value: String(count), label: `${count}개` });
+    }
+
+    return options;
+  })();
+
   return (
-    <Box sx={{ ml: 2, mb: 2 }}>
-      <Box display="flex" alignItems="center" gap={2} mb={1}>
-        <Chip label="💬 답변" color="success" size="small" />
+    <div className={styles.answer}>
+      <div className={styles.headerRow}>
+        <Badge variant="success">답변</Badge>
         <Controller
           name={`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.content`}
           control={control}
           rules={rhfRules.content}
           render={({ field, fieldState }) => (
-            <TextField
-              {...field}
-              label="답변 내용"
-              variant="outlined"
-              size="small"
-              error={!!fieldState.error}
-              helperText={fieldState.error?.message}
-              sx={{ flexGrow: 1 }}
-              placeholder="예: 매우 만족"
-            />
+            <div className={styles.grow}>
+              <Input
+                {...field}
+                label="답변 내용"
+                size="sm"
+                errorMessage={fieldState.error?.message}
+                placeholder="예: 매우 만족"
+              />
+            </div>
           )}
         />
-        <FormControl 
-          size="small" 
-          sx={{ minWidth: 120 }}
-          error={!!answerError?.content} // 답변 자체의 에러 상태 사용
-        >
-          <InputLabel>하위답변 개수</InputLabel>
+        <div className={styles.count}>
           <Select
-            value={subAnswers.length}
             label="하위답변 개수"
+            size="sm"
+            value={String(subAnswers.length)}
+            options={subAnswerCountOptions}
             onChange={(e) => adjustSubAnswersCount(Number(e.target.value))}
             title={
-              !permissions.canDeleteExisting 
+              !permissions.canDeleteExisting
                 ? `업데이트 모드: 기존 ${getInitialSubAnswerCount()}개는 삭제 불가, 추가만 가능`
                 : "하위답변 개수 조정"
             }
-          >
-            {(() => {
-              const initialCount = getInitialSubAnswerCount();
-              const minAllowed = permissions.canDeleteExisting ? 0 : initialCount; // 기존 삭제 불가시 초기 개수가 최소값
-              const maxAllowed = 10; // 최대 10개
-              
-              const options = [];
-              // minAllowed부터 maxAllowed까지만 표시 (권한에 따라 자동 필터링)
-              for (let count = minAllowed; count <= maxAllowed; count++) {
-                options.push(
-                  <MenuItem key={count} value={count}>
-                    {count}개
-                  </MenuItem>
-                );
-              }
-
-              return options;
-            })()}
-          </Select>
-          {/* Helper Text 예시 - 실제 에러나 안내 텍스트 표시 */}
-          <FormHelperText>
-            {answerError?.content ? "답변 내용을 입력해주세요" : "하위답변 개수를 선택하세요"}
-          </FormHelperText>
-        </FormControl>
+            // 답변 자체의 에러 상태를 안내 문구로 보여 준다
+            helperText={answerError?.content ? "답변 내용을 입력해주세요" : "하위답변 개수를 선택하세요"}
+          />
+        </div>
         {canDeleteItemByIndex(permissions, `groups.${groupIndex}.components.${componentIndex}.answers`, answerIndex, initialData) && (
-          <IconButton 
-            onClick={onRemove} 
-            color="error" 
-            size="small"
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
+            onClick={onRemove}
             title={permissions.canDeleteExisting ? "답변 삭제" : "새로 추가한 답변만 삭제 가능"}
           >
-            <DeleteIcon />
-          </IconButton>
+            답변 삭제
+          </Button>
         )}
-      </Box>
+      </div>
 
       {subAnswers.map((subAnswer, subAnswerIndex) => (
-        <Box key={subAnswer.id} sx={{ ml: 4, mb: 1 }}>
-          <Box display="flex" alignItems="center" gap={2}>
-            <Chip label="↳ 하위답변" color="info" size="small" />
-            
-            {/* 하위답변 코드 필드 (중복 체크 포함) */}
-            <Controller
-              name={`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${subAnswerIndex}.code`}
-              control={control}
-              rules={{
-                required: '코드를 입력해주세요',
-                pattern: { 
-                  value: /^[A-Z0-9_]+$/, 
-                  message: '대문자, 숫자, 언더스코어만 사용 가능합니다' 
-                },
-                validate: (value) => {
-                  // 코드 중복 체크만 커스텀으로 처리
-                  const duplicateError = checkSubAnswerCodeDuplication(value, groupIndex, componentIndex, answerIndex, subAnswerIndex);
+        <div key={subAnswer.id} className={`${styles.headerRow} ${styles.subAnswer}`}>
+          <Badge variant="info">하위답변</Badge>
 
-                  return duplicateError || true;
-                }
-              }}
-              render={({ field, fieldState }) => (
-                <TextField
+          {/* 하위답변 코드 필드 (중복 체크 포함) */}
+          <Controller
+            name={`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${subAnswerIndex}.code`}
+            control={control}
+            rules={{
+              required: '코드를 입력해주세요',
+              pattern: {
+                value: /^[A-Z0-9_]+$/,
+                message: '대문자, 숫자, 언더스코어만 사용 가능합니다'
+              },
+              validate: (value) => {
+                // 코드 중복 체크만 커스텀으로 처리
+                const duplicateError = checkSubAnswerCodeDuplication(value, groupIndex, componentIndex, answerIndex, subAnswerIndex);
+
+                return duplicateError || true;
+              }
+            }}
+            render={({ field, fieldState }) => (
+              <div className={styles.code}>
+                <Input
                   {...field}
                   label="하위답변 코드"
-                  variant="outlined"
-                  size="small"
-                  error={!!fieldState.error}
-                  helperText={fieldState.error?.message}
-                  sx={{ width: 120 }}
+                  size="sm"
+                  errorMessage={fieldState.error?.message}
                   placeholder="예: SUB_001"
                   onChange={(e) => {
                     // 대문자로 변환
@@ -214,40 +192,40 @@ return 0;
                     field.onChange(upperValue);
                   }}
                 />
-              )}
-            />
-            
-            <Controller
-              name={`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${subAnswerIndex}.content`}
-              control={control}
-              rules={rhfRules.content}
-              render={({ field, fieldState }) => (
-                <TextField
+              </div>
+            )}
+          />
+
+          <Controller
+            name={`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${subAnswerIndex}.content`}
+            control={control}
+            rules={rhfRules.content}
+            render={({ field, fieldState }) => (
+              <div className={styles.grow}>
+                <Input
                   {...field}
                   label="하위답변 내용"
-                  variant="outlined"
-                  size="small"
-                  error={!!fieldState.error}
-                  helperText={fieldState.error?.message}
-                  sx={{ flexGrow: 1 }}
+                  size="sm"
+                  errorMessage={fieldState.error?.message}
                   placeholder="예: 추가 설명"
                 />
-              )}
-            />
-            {canDeleteItemByIndex(permissions, `groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers`, subAnswerIndex, initialData) && (
-              <IconButton
-                onClick={() => removeSubAnswer(subAnswerIndex)}
-                color="error"
-                size="small"
-                title={permissions.canDeleteExisting ? "하위답변 삭제" : "새로 추가한 하위답변만 삭제 가능"}
-              >
-                <DeleteIcon />
-              </IconButton>
+              </div>
             )}
-          </Box>
-        </Box>
+          />
+          {canDeleteItemByIndex(permissions, `groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers`, subAnswerIndex, initialData) && (
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => removeSubAnswer(subAnswerIndex)}
+              title={permissions.canDeleteExisting ? "하위답변 삭제" : "새로 추가한 하위답변만 삭제 가능"}
+            >
+              삭제
+            </Button>
+          )}
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }
 

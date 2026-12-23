@@ -1,24 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import {
-  Add as AddIcon,
-  Delete as DeleteIcon,
-  ExpandMore as ExpandMoreIcon
-} from '@mui/icons-material';
-import {
-  Box,
-  IconButton,
-  Card,
-  CardContent,
-  TextField,
-  Button,
-  Chip,
-  Typography,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails
-} from '@mui/material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { Badge, Button, Card, DateInput, Input } from '@ella-ds/react';
 import dayjs from 'dayjs';
 import { Control, FieldErrors, useFieldArray, Controller, useWatch, UseFormGetValues, UseFormSetValue } from 'react-hook-form';
 
@@ -26,6 +8,8 @@ import ComponentSection from './ComponentSection';
 
 import { FormData } from '@/types/form';
 import { PagePermissions, canDeleteItemByIndex } from '@/types/pageMode';
+
+import styles from './sections.module.css';
 
 interface GroupSectionProps {
   control: Control<FormData>;
@@ -179,235 +163,208 @@ return value;
 
   const groupError = errors?.groups?.[groupIndex];
 
+  // DateInput은 YYYY-MM-DD 문자열을 주고받는다. 폼 값(Date | string)은 그대로 두고 화면에서만 바꾼다
+  const toInputDate = (value: Date | string | undefined, fallback: string) =>
+    value ? dayjs(normalizeDate(value)).format('YYYY-MM-DD') : fallback;
+
+  const detailsId = `group-${groupIndex}-details`;
+
   return (
-    <Card sx={{ mb: 2 }} elevation={2}>
-      <CardContent>
-        {/* 그룹 헤더 섹션 */}
-        <Box display="flex" alignItems="center" gap={2} width="100%">
-          <Chip label="📁 그룹" color="primary" size="small" />
-          
-          {/* 그룹 순번 표시 및 수정 */}
-          <Controller
-            name={`groups.${groupIndex}.seq`}
-            control={control}
-            render={({ field }) => (
-              <TextField
+    <Card className={styles.card}>
+      {/* 그룹 헤더 섹션 */}
+      <div className={styles.headerRow}>
+        <Badge variant="info">그룹</Badge>
+
+        {/* 그룹 순번 표시 및 수정 */}
+        <Controller
+          name={`groups.${groupIndex}.seq`}
+          control={control}
+          render={({ field }) => (
+            <div className={styles.seq}>
+              <Input
                 {...field}
+                value={field.value ?? ''}
                 type="number"
                 label="순번"
-                variant="outlined"
-                size="small"
-                onClick={(e) => e.stopPropagation()}
-                error={!!groupError?.seq}
-                helperText={groupError?.seq?.message}
-                sx={{ width: 80 }}
+                size="sm"
+                errorMessage={groupError?.seq?.message}
                 onChange={(e) => field.onChange(Number(e.target.value))}
               />
-            )}
-          />
-          
-          {/* 그룹 코드 입력 */}
-          <Controller
-            name={`groups.${groupIndex}.code`}
-            control={control}
-            render={({ field, fieldState }) => {
-              const fieldError = fieldState.error;
-              const groupCodeError = groupError?.code;
-              const hasError = !!fieldError || !!groupCodeError;
-              const errorMessage = fieldError?.message || groupCodeError?.message;
-              
-              return (
-                <TextField
+            </div>
+          )}
+        />
+
+        {/* 그룹 코드 입력 */}
+        <Controller
+          name={`groups.${groupIndex}.code`}
+          control={control}
+          render={({ field, fieldState }) => {
+            const fieldError = fieldState.error;
+            const groupCodeError = groupError?.code;
+            const errorMessage = fieldError?.message || groupCodeError?.message;
+
+            return (
+              <div className={styles.code}>
+                <Input
                   {...field}
                   label="그룹 코드"
-                  variant="outlined"
-                  size="small"
-                  onClick={(e) => e.stopPropagation()}
-                  error={hasError}
-                  helperText={errorMessage || '대문자, 숫자, 언더스코어만 입력'}
-                  sx={{ width: 120 }}
+                  size="sm"
+                  errorMessage={errorMessage}
+                  helperText="대문자, 숫자, 언더스코어만 입력"
                   placeholder="GROUP_001"
-                  inputProps={{ style: { textTransform: 'uppercase' } }}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => field.onChange(e.target.value.toUpperCase())}
+                  className={styles.upper}
+                  onChange={(e) => field.onChange(e.target.value.toUpperCase())}
                 />
-              );
-            }}
-          />
-          
-          <Controller
-            name={`groups.${groupIndex}.name`}
-            control={control}
-            render={({ field }) => (
-              <TextField
+              </div>
+            );
+          }}
+        />
+
+        <Controller
+          name={`groups.${groupIndex}.name`}
+          control={control}
+          render={({ field }) => (
+            <div className={styles.grow}>
+              <Input
                 {...field}
                 label="그룹명"
-                variant="outlined"
-                size="small"
-                onClick={(e) => e.stopPropagation()}
-                error={!!groupError?.name}
-                helperText={groupError?.name?.message}
-                sx={{ flexGrow: 1 }}
+                size="sm"
+                errorMessage={groupError?.name?.message}
                 placeholder="예: 기본 정보"
               />
-            )}
-          />
-          {canDeleteItemByIndex(permissions, "groups", groupIndex, initialData) && (
-            <IconButton
-              onClick={(e) => {
-                e.stopPropagation();
-                onRemove();
-              }}
-              color="error"
-              size="small"
-              title={permissions.canDeleteExisting ? "그룹 삭제" : "새로 추가한 그룹만 삭제 가능"}
-            >
-              <DeleteIcon />
-            </IconButton>
+            </div>
           )}
-        </Box>
-        
-        {/* 그룹 컨텐츠 영역 */}
-        {/* 그룹별 날짜 설정 */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 3, p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
-          <Controller
-            name={`groups.${groupIndex}.startDate`}
-            control={control}
-            render={({ field }) => (
-              <DatePicker
-                label="시작일"
-                value={field.value ? dayjs(normalizeDate(field.value)) : dayjs()}
-                onChange={(newValue) => {
-                  field.onChange(newValue?.toDate() || new Date());
-                }}
-                format="YYYY-MM-DD"
-                minDate={dayjs('1000-01-01')}
-                maxDate={dayjs('9999-12-31')}
-                slotProps={{
-                  textField: {
-                    size: 'small',
-                    error: !!groupError?.startDate,
-                    helperText: groupError?.startDate?.message
-                  }
-                }}
-              />
-            )}
-          />
-          
-          <Controller
-            name={`groups.${groupIndex}.endDate`}
-            control={control}
-            render={({ field }) => (
-              <DatePicker
-                label="종료일"
-                value={field.value ? dayjs(normalizeDate(field.value)) : dayjs('9999-12-31')}
-                onChange={(newValue) => {
-                  field.onChange(newValue?.toDate() || new Date('9999-12-31'));
-                }}
-                format="YYYY-MM-DD"
-                minDate={dayjs('1000-01-01')}
-                maxDate={dayjs('9999-12-31')}
-                slotProps={{
-                  textField: {
-                    size: 'small',
-                    error: !!groupError?.endDate,
-                    helperText: groupError?.endDate?.message || (
-                      isInfiniteDate(field.value) ? '무제한으로 설정됨' : undefined
-                    )
-                  }
-                }}
-              />
-            )}
-          />
-        </Box>
-
-        {/* 아코디언으로 상세 정보 감싸기 */}
-        <Accordion expanded={isDetailsExpanded} onChange={toggleDetails} sx={{ mb: 2, boxShadow: 1 }}>
-          <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
-            aria-controls={`group-${groupIndex}-details`}
-            id={`group-${groupIndex}-summary`}
-            sx={{ bgcolor: 'grey.50', '&:hover': { bgcolor: 'grey.100' } }}
+        />
+        {canDeleteItemByIndex(permissions, "groups", groupIndex, initialData) && (
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
+            onClick={onRemove}
+            title={permissions.canDeleteExisting ? "그룹 삭제" : "새로 추가한 그룹만 삭제 가능"}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '100%' }}>
-              <Chip label="📋 상세 정보" color="primary" size="small" />
-              <Typography variant="body2" color="text.secondary">
-                구성요소 {components.length}개
-                {components.length > 0 && ` • 총 답변 ${components.reduce((sum, comp) => sum + (comp.answers?.length || 0), 0)}개`}
-              </Typography>
-            </Box>
-          </AccordionSummary>
-          
-          <AccordionDetails sx={{ p: 2 }}>
-            <Box sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={addComponent}
-                size="small"
-                disabled={!permissions.canAdd}
-              >
-                구성 추가
-              </Button>
-              
-              {/* getValues() 사용 예시 버튼 */}
-              <Button
-                variant="text"
-                onClick={handleGetDateValues}
-                color="info"
-                size="small"
-              >
-                날짜 정보 확인
-              </Button>
-              
-              {/* 9999년 테스트 버튼 */}
-              <Button
-                variant="text"
-                onClick={test9999Date}
-                color="warning"
-                size="small"
-              >
-                9999년 테스트
-              </Button>
-            </Box>
-
-        {/* Component 렌더링 */}
-        {components.length === 0 ? (
-          // 빈 상태 처리
-          <Box sx={{ textAlign: 'center', py: 3, bgcolor: 'grey.50', borderRadius: 1 }}>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              🔧 아직 구성요소가 없습니다
-            </Typography>
-            <Button
-              variant="outlined"
-              size="small"
-              startIcon={<AddIcon />}
-              onClick={addComponent}
-            >
-              첫 번째 구성요소 추가하기
-            </Button>
-          </Box>
-        ) : (
-          // 일반 렌더링 (가상화 없음)
-          <>
-            {components.map((component, componentIndex) => (
-              <ComponentSection
-                key={component.id}
-                control={control}
-                groupIndex={groupIndex}
-                componentIndex={componentIndex}
-                onRemove={() => removeComponent(componentIndex)}
-                errors={errors}
-                permissions={permissions}
-                initialData={initialData}
-                getValues={getValues}
-                setValue={setValue}
-              />
-            ))}
-          </>
+            그룹 삭제
+          </Button>
         )}
-          </AccordionDetails>
-        </Accordion>
-      </CardContent>
+      </div>
+
+      {/* 그룹별 날짜 설정 */}
+      <div className={styles.dates}>
+        <Controller
+          name={`groups.${groupIndex}.startDate`}
+          control={control}
+          render={({ field }) => (
+            <DateInput
+              label="시작일"
+              size="sm"
+              name={field.name}
+              ref={field.ref}
+              onBlur={field.onBlur}
+              value={toInputDate(field.value, dayjs().format('YYYY-MM-DD'))}
+              onChange={(e) => {
+                field.onChange(e.target.value ? new Date(e.target.value) : new Date());
+              }}
+              min="1000-01-01"
+              max="9999-12-31"
+              errorMessage={groupError?.startDate?.message}
+            />
+          )}
+        />
+
+        <Controller
+          name={`groups.${groupIndex}.endDate`}
+          control={control}
+          render={({ field }) => (
+            <DateInput
+              label="종료일"
+              size="sm"
+              name={field.name}
+              ref={field.ref}
+              onBlur={field.onBlur}
+              value={toInputDate(field.value, '9999-12-31')}
+              onChange={(e) => {
+                field.onChange(e.target.value ? new Date(e.target.value) : new Date('9999-12-31'));
+              }}
+              min="1000-01-01"
+              max="9999-12-31"
+              errorMessage={groupError?.endDate?.message}
+              helperText={isInfiniteDate(field.value) ? '무제한으로 설정됨' : undefined}
+            />
+          )}
+        />
+      </div>
+
+      {/* 접고 펴는 상세 정보 (MUI Accordion처럼 접혀도 내용은 마운트된 채 숨긴다) */}
+      <section className={styles.details}>
+        <button
+          type="button"
+          className={styles.detailsToggle}
+          aria-expanded={isDetailsExpanded}
+          aria-controls={detailsId}
+          id={`group-${groupIndex}-summary`}
+          onClick={toggleDetails}
+        >
+          <span className={styles.detailsLabel}>상세 정보</span>
+          <span className={styles.muted}>
+            구성요소 {components.length}개
+            {components.length > 0 && ` • 총 답변 ${components.reduce((sum, comp) => sum + (comp.answers?.length || 0), 0)}개`}
+          </span>
+          <span className={styles.chevron} aria-hidden="true">{isDetailsExpanded ? '▲' : '▼'}</span>
+        </button>
+
+        <div
+          id={detailsId}
+          role="region"
+          aria-labelledby={`group-${groupIndex}-summary`}
+          className={styles.detailsBody}
+          hidden={!isDetailsExpanded}
+        >
+          <div className={styles.row}>
+            <Button type="button" variant="secondary" size="sm" prefix="+" onClick={addComponent} disabled={!permissions.canAdd}>
+              구성 추가
+            </Button>
+
+            {/* getValues() 사용 예시 버튼 */}
+            <Button type="button" variant="ghost" size="sm" onClick={handleGetDateValues}>
+              날짜 정보 확인
+            </Button>
+
+            {/* 9999년 테스트 버튼 */}
+            <Button type="button" variant="ghost" size="sm" onClick={test9999Date}>
+              9999년 테스트
+            </Button>
+          </div>
+
+          {/* Component 렌더링 */}
+          {components.length === 0 ? (
+            // 빈 상태 처리
+            <div className={styles.empty}>
+              <p className={styles.muted}>아직 구성요소가 없습니다</p>
+              <Button type="button" variant="secondary" size="sm" prefix="+" onClick={addComponent}>
+                첫 번째 구성요소 추가하기
+              </Button>
+            </div>
+          ) : (
+            // 일반 렌더링 (가상화 없음)
+            <>
+              {components.map((component, componentIndex) => (
+                <ComponentSection
+                  key={component.id}
+                  control={control}
+                  groupIndex={groupIndex}
+                  componentIndex={componentIndex}
+                  onRemove={() => removeComponent(componentIndex)}
+                  errors={errors}
+                  permissions={permissions}
+                  initialData={initialData}
+                  getValues={getValues}
+                  setValue={setValue}
+                />
+              ))}
+            </>
+          )}
+        </div>
+      </section>
     </Card>
   );
 }

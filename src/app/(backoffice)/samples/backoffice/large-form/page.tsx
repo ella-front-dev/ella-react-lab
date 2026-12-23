@@ -1,10 +1,17 @@
 "use client";
 import React, { Suspense, useEffect, useState, startTransition, useTransition } from 'react';
 
-import { Box, Button, Card, CardContent, CircularProgress, Divider, Typography, TextField, Select, MenuItem, Chip } from '@mui/material';
+import { Badge, Button, Card, Input, Select, Spinner } from '@ella-ds/react';
 import { useForm, FormProvider, useFieldArray, useFormContext, Controller, type FieldValues, type UseFormReturn } from 'react-hook-form';
 // NOTE: 이 실험은 "가상화 없이" 어디까지 버티는지 확인하는 것이 목적이라 가상화 라이브러리를 쓰지 않는다.
 // (react-virtuoso 는 Back Office 실험에서 중첩 문제로 철회하면서 의존성에서도 제거했다.)
+
+import styles from './large-form.module.css';
+
+const MODE_OPTIONS = [{ value: 'create', label: '생성 모드' }, { value: 'edit', label: '수정 모드' }];
+const TYPE_OPTIONS = [{ value: '', label: '타입' }, { value: 'FP', label: 'FP' }, { value: 'BP', label: 'BP' }];
+const VALUE_TYPE_OPTIONS = [{ value: '', label: 'VALUE' }, { value: 'TEXT', label: 'TEXT' }, { value: 'NUM', label: 'NUM' }];
+const SERVICE_OPTIONS = [{ value: '', label: '서비스' }, { value: 'Group1', label: 'Group1' }, { value: 'Group2', label: 'Group2' }];
 
 /**
  * High-level FormData shape optimized for partial loading & large lists.
@@ -79,42 +86,41 @@ export default function LargeFormPage() {
 
   return (
     <FormProvider {...methods}>
-      <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Typography variant="h5">대용량 서식 편집 (Prototype)</Typography>
+      <main className={styles.page}>
+        <h1 className={styles.title}>대용량 서식 편집 (Prototype)</h1>
         {/* 폼 헤더: 대부분 Uncontrolled */}
-        <Card variant="outlined" sx={{ p: 2, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          <TextField label="서식 제목" size="small" sx={{ minWidth: 240 }} {...register('title', { required: '서식 제목 필수' })} error={!!formState.errors.title} helperText={formState.errors.title?.message} />
+        <Card className={styles.toolbar}>
+          <div className={styles.toolbarRow}>
+          <div className={styles.w240}><Input label="서식 제목" size="sm" {...register('title', { required: '서식 제목 필수' })} errorMessage={formState.errors.title?.message} /></div>
           {/* Controlled Select 예시 */}
           <Controller
             name="meta.mode"
             control={control}
             defaultValue="create"
             render={({ field }) => (
-              <Select {...field} size="small" displayEmpty sx={{ minWidth: 160 }}>
-                <MenuItem value="create">생성 모드</MenuItem>
-                <MenuItem value="edit">수정 모드</MenuItem>
-              </Select>
+              <Select {...field} value={field.value ?? 'create'} label="모드" size="sm" options={MODE_OPTIONS} />
             )}
           />
-          <Button variant="contained" onClick={addGroup}>그룹 추가</Button>
-          <Button variant="outlined" onClick={() => loadLargeSample(false)}>샘플(200) 즉시</Button>
-          <Button variant="outlined" onClick={() => loadLargeSample(true)}>샘플(200) transition</Button>
-          {isPending && <Chip size="small" color="warning" label="Transition pending…" />}
-          <Typography variant="caption" sx={{ ml: 'auto' }}>총 그룹: {groupFields.length}</Typography>
+          <Button size="sm" onClick={addGroup}>그룹 추가</Button>
+          <Button size="sm" variant="secondary" onClick={() => loadLargeSample(false)}>샘플(200) 즉시</Button>
+          <Button size="sm" variant="secondary" onClick={() => loadLargeSample(true)}>샘플(200) transition</Button>
+          {isPending && <Badge variant="info">Transition pending…</Badge>}
+          <span className={styles.count}>총 그룹: {groupFields.length}</span>
+          </div>
         </Card>
-        <Divider />
-        <Suspense fallback={<CircularProgress />}> {/* Placeholder for future streaming */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <hr className={styles.divider} />
+        <Suspense fallback={<Spinner label="불러오는 중" />}> {/* Placeholder for future streaming */}
+          <div className={styles.list}>
             {groupFields.map((g, gi) => (
               <GroupCard key={g.id} groupIndex={gi} groupField={g as GroupField} />
             ))}
-          </Box>
+          </div>
         </Suspense>
-        <Divider />
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-          <Button type="submit" variant="contained">Submit</Button>
-        </Box>
-      </Box>
+        <hr className={styles.divider} />
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Button type="submit">Submit</Button>
+        </form>
+      </main>
     </FormProvider>
   );
 }
@@ -159,29 +165,27 @@ return;
   };
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-          <Chip label={`그룹 ${groupIndex + 1}`} color="primary" size="small" />
-          <TextField size="small" label="그룹 코드" sx={{ width: 140 }} defaultValue={groupField.code} {...register(`groups.${groupIndex}.code`)} />
-          <TextField size="small" label="그룹명" sx={{ width: 200 }} defaultValue={groupField.name} {...register(`groups.${groupIndex}.name`)} />
-          <Button size="small" onClick={addComponent}>컴포넌트 추가</Button>
+    <Card>
+        <div className={styles.row}>
+          <Badge variant="info">{`그룹 ${groupIndex + 1}`}</Badge>
+          <div className={styles.w140}><Input size="sm" label="그룹 코드" defaultValue={groupField.code} {...register(`groups.${groupIndex}.code`)} /></div>
+          <div className={styles.w200}><Input size="sm" label="그룹명" defaultValue={groupField.name} {...register(`groups.${groupIndex}.name`)} /></div>
+          <Button size="sm" variant="ghost" onClick={addComponent}>컴포넌트 추가</Button>
           {componentFields.length > visibleCount && (
             <>
-              <Button size="small" variant="outlined" onClick={showMore}>더 보기 (+{CHUNK_SIZE})</Button>
-              {autoReveal && <Chip size="small" color="info" label="자동 로드 중" />}
+              <Button size="sm" variant="secondary" onClick={showMore}>더 보기 (+{CHUNK_SIZE})</Button>
+              {autoReveal && <Badge variant="info">자동 로드 중</Badge>}
             </>
           )}
-          <Typography variant="caption" sx={{ ml: 'auto' }}>총 컴포넌트: {componentFields.length}</Typography>
-        </Box>
-        <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+          <span className={styles.count}>총 컴포넌트: {componentFields.length}</span>
+        </div>
+        <div className={styles.children}>
           {componentFields.map((c, idx) => (
             idx < visibleCount ? (
               <ComponentCard key={c.id} groupIndex={groupIndex} componentIndex={idx} componentField={c as ComponentField} />
             ) : null
           ))}
-        </Box>
-      </CardContent>
+        </div>
     </Card>
   );
 }
@@ -200,20 +204,20 @@ function ComponentCard({ groupIndex, componentIndex, componentField }: { groupIn
   };
 
   return (
-    <Box sx={{ border: '1px dashed #ddd', p: 1, borderRadius: 1 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-  <Chip label={`컴포넌트 ${componentIndex + 1}`} size="small" />
-  <TextField size="small" label="코드" sx={{ width: 120 }} defaultValue={componentField.code} {...register(`groups.${groupIndex}.components.${componentIndex}.code`)} />
-  <TextField size="small" label="명" sx={{ width: 160 }} defaultValue={componentField.name} {...register(`groups.${groupIndex}.components.${componentIndex}.name`)} />
-        <Button size="small" onClick={addAnswer}>답변 추가</Button>
-        <Typography variant="caption" sx={{ ml: 'auto' }}>답변 수: {answerFields.length}</Typography>
-      </Box>
-      <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+    <div className={styles.component}>
+      <div className={styles.row}>
+  <Badge>{`컴포넌트 ${componentIndex + 1}`}</Badge>
+  <div className={styles.w120}><Input size="sm" label="코드" defaultValue={componentField.code} {...register(`groups.${groupIndex}.components.${componentIndex}.code`)} /></div>
+  <div className={styles.w160}><Input size="sm" label="명" defaultValue={componentField.name} {...register(`groups.${groupIndex}.components.${componentIndex}.name`)} /></div>
+        <Button size="sm" variant="ghost" onClick={addAnswer}>답변 추가</Button>
+        <span className={styles.count}>답변 수: {answerFields.length}</span>
+      </div>
+      <div className={styles.children}>
           {answerFields.map((a, ai) => (
             <AnswerBlock key={a.id} groupIndex={groupIndex} componentIndex={componentIndex} answerIndex={ai} answerField={a as AnswerField} />
           ))}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
@@ -225,23 +229,19 @@ function AnswerBlock({ groupIndex, componentIndex, answerIndex, answerField }: {
   const addSub = () => appendSub({ id: crypto.randomUUID(), code: '', content: '' });
 
   return (
-    <Box sx={{ border: '1px solid #efefef', p: 0.5, borderRadius: 0.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Chip label={`답변 ${answerIndex + 1}`} color="success" size="small" />
+    <div className={styles.answer}>
+      <div className={styles.row}>
+        <Badge variant="success">{`답변 ${answerIndex + 1}`}</Badge>
         {/* Uncontrolled 필드 */}
-  <TextField size="small" label="답변 코드" sx={{ width: 130 }} defaultValue={answerField.code} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.code`)} />
-  <TextField size="small" label="답변 내용" sx={{ width: 200 }} defaultValue={answerField.content} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.content`)} />
+  <div className={styles.w130}><Input size="sm" label="답변 코드" defaultValue={answerField.code} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.code`)} /></div>
+  <div className={styles.w200}><Input size="sm" label="답변 내용" defaultValue={answerField.content} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.content`)} /></div>
         {/* Controlled Select 예시들 */}
         <Controller
           name={`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.type`}
           control={control}
           defaultValue={answerField.type ?? ""}
           render={({ field }) => (
-            <Select {...field} size="small" displayEmpty sx={{ width: 110 }}>
-              <MenuItem value="">타입</MenuItem>
-              <MenuItem value="FP">FP</MenuItem>
-              <MenuItem value="BP">BP</MenuItem>
-            </Select>
+            <div className={styles.w110}><Select {...field} value={field.value ?? ''} label="타입" hideLabel size="sm" options={TYPE_OPTIONS} /></div>
           )}
         />
         <Controller
@@ -249,11 +249,7 @@ function AnswerBlock({ groupIndex, componentIndex, answerIndex, answerField }: {
           control={control}
           defaultValue={answerField.valueType ?? ""}
           render={({ field }) => (
-            <Select {...field} size="small" displayEmpty sx={{ width: 120 }}>
-              <MenuItem value="">VALUE</MenuItem>
-              <MenuItem value="TEXT">TEXT</MenuItem>
-              <MenuItem value="NUM">NUM</MenuItem>
-            </Select>
+            <div className={styles.w120}><Select {...field} value={field.value ?? ''} label="값 형식" hideLabel size="sm" options={VALUE_TYPE_OPTIONS} /></div>
           )}
         />
         <Controller
@@ -261,25 +257,21 @@ function AnswerBlock({ groupIndex, componentIndex, answerIndex, answerField }: {
           control={control}
           defaultValue={answerField.serviceCode ?? ""}
           render={({ field }) => (
-            <Select {...field} size="small" displayEmpty sx={{ width: 130 }}>
-              <MenuItem value="">서비스</MenuItem>
-              <MenuItem value="Group1">Group1</MenuItem>
-              <MenuItem value="Group2">Group2</MenuItem>
-            </Select>
+            <div className={styles.w130}><Select {...field} value={field.value ?? ''} label="서비스" hideLabel size="sm" options={SERVICE_OPTIONS} /></div>
           )}
         />
-        <Button size="small" onClick={addSub}>하위 추가</Button>
-        <Typography variant="caption">하위:{subAnswerFields.length}</Typography>
-      </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+        <Button size="sm" variant="ghost" onClick={addSub}>하위 추가</Button>
+        <span className={styles.count}>하위:{subAnswerFields.length}</span>
+      </div>
+      <div className={styles.subs}>
         {subAnswerFields.map((s, si) => (
-          <Box key={s.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <TextField size="small" label="하위 코드" sx={{ width: 120 }} defaultValue={s.code} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${si}.code`)} />
-            <TextField size="small" label="하위 내용" sx={{ width: 160 }} defaultValue={s.content} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${si}.content`)} />
-          </Box>
+          <div key={s.id} className={styles.row}>
+            <div className={styles.w120}><Input size="sm" label="하위 코드" defaultValue={s.code} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${si}.code`)} /></div>
+            <div className={styles.w160}><Input size="sm" label="하위 내용" defaultValue={s.content} {...register(`groups.${groupIndex}.components.${componentIndex}.answers.${answerIndex}.subAnswers.${si}.content`)} /></div>
+          </div>
         ))}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 

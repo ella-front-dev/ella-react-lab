@@ -2,40 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 
-import {
-  Search as SearchIcon,
-  Close as CloseIcon,
-  ArrowForward as ArrowRightIcon,
-  ArrowBack as ArrowLeftIcon,
-  DragIndicator as DragIndicatorIcon
-} from '@mui/icons-material';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Typography,
-  TextField,
-  Button,
-  Box,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  FormControl,
-  FormLabel,
-  List,
-  ListItem,
-  ListItemText,
-  IconButton,
-  InputAdornment,
-  Checkbox,
-  Card,
-  CardHeader,
-  CardContent
-} from '@mui/material';
+import { Button, Checkbox, Dialog, Input, Spinner } from '@ella-ds/react';
 import { v4 as uuidv4 } from 'uuid';
 
+import styles from './SearchPopup.module.css';
 
+const DEVICE_OPTIONS = ['PC', '태블릿', '스마트폰'];
+const CATEGORY_OPTIONS = ['FP', '주간보험자', '계약자', '진단자1', '진단자2'];
 
 interface SearchPopupProps {
   open: boolean;
@@ -327,18 +300,6 @@ return;
     );
   };
 
-  // hover 배경색 결정 함수
-  const getHoverBackgroundColor = (item: ListItem) => {
-    if (item.disabled) {
-      return 'transparent';
-    }
-    if (selectedRightItems.includes(item.id)) {
-      return 'action.selected';
-    }
-
-    return 'action.hover';
-  };
-
   const handleConfirm = () => {
     if (!validateForm()) {
       return;
@@ -361,230 +322,152 @@ return;
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xl"
-      fullWidth
-      PaperProps={{
-        sx: {
-          minHeight: '85vh',
-          maxHeight: '95vh'
-        }
-      }}
+      size="lg"
+      className={styles.dialog}
+      title="구성항목 수정"
+      footer={
+        <>
+          <Button onClick={handleCancel} variant="secondary">
+            취소
+          </Button>
+          <Button onClick={handleConfirm}>
+            저장
+          </Button>
+        </>
+      }
     >
-      <DialogTitle sx={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        pb: 1
-      }}>
-        <Typography variant="h5" component="div">
-          구성항목 수정
-        </Typography>
-        <IconButton onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent dividers>
+      <div className={styles.body}>
         {/* 검색 조건 */}
-        <Box sx={{ mb: 3 }}>
-          {/* 디바이스 선택 */}
-          <FormControl 
-            component="fieldset" 
-            sx={{ mb: 2 }}
-            error={errors.deviceType}
-          >
-            <FormLabel 
-              component="legend" 
-              required
-              sx={{
-                '& .MuiFormLabel-asterisk': {
-                  color: 'error.main'
-                }
-              }}
-            >
-              디바이스 *
-            </FormLabel>
-            <RadioGroup
-              row
-              value={deviceType}
-              onChange={(e) => setDeviceType(e.target.value)}
-            >
-              <FormControlLabel value="PC" control={<Radio />} label="PC" />
-              <FormControlLabel value="태블릿" control={<Radio />} label="태블릿" />
-              <FormControlLabel value="스마트폰" control={<Radio />} label="스마트폰" />
-            </RadioGroup>
-            {errors.deviceType && (
-              <Typography variant="caption" color="error" sx={{ mt: 0.5 }}>
-                디바이스를 선택해주세요.
-              </Typography>
-            )}
-          </FormControl>
+        {/* 디바이스 선택 (ella-ds에 라디오가 없어 네이티브 라디오를 fieldset으로 묶는다) */}
+        <fieldset className={styles.fieldset} aria-invalid={errors.deviceType || undefined}>
+          <legend className={styles.legend}>
+            디바이스 <span className={styles.required} aria-hidden="true">*</span>
+          </legend>
+          <div className={styles.radios}>
+            {DEVICE_OPTIONS.map((value) => (
+              <label key={value} className={styles.radio}>
+                <input
+                  type="radio"
+                  name="search-popup-device"
+                  value={value}
+                  checked={deviceType === value}
+                  onChange={(e) => setDeviceType(e.target.value)}
+                  required
+                />
+                {value}
+              </label>
+            ))}
+          </div>
+          {errors.deviceType && (
+            <p className={styles.errorText}>디바이스를 선택해주세요.</p>
+          )}
+        </fieldset>
 
-          {/* 항목 검색 */}
-          <FormControl 
-            component="fieldset" 
-            sx={{ mb: 2 }}
-            error={errors.categoryType}
-          >
-            <FormLabel 
-              component="legend" 
-              required
-              sx={{
-                '& .MuiFormLabel-asterisk': {
-                  color: 'error.main'
-                }
-              }}
+        {/* 항목 검색 */}
+        <fieldset className={styles.fieldset} aria-invalid={errors.categoryType || undefined}>
+          <legend className={styles.legend}>
+            항목 검색 <span className={styles.required} aria-hidden="true">*</span>
+          </legend>
+          <div className={styles.radios}>
+            {CATEGORY_OPTIONS.map((value) => (
+              <label key={value} className={styles.radio}>
+                <input
+                  type="radio"
+                  name="search-popup-category"
+                  value={value}
+                  checked={categoryType === value}
+                  onChange={(e) => setCategoryType(e.target.value)}
+                  required
+                />
+                {value}
+              </label>
+            ))}
+            <Button
+              onClick={fetchSelectedItems}
+              disabled={!deviceType || !categoryType}
+              loading={loading}
             >
-              항목 검색 *
-            </FormLabel>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <RadioGroup
-                row
-                value={categoryType}
-                onChange={(e) => setCategoryType(e.target.value)}
-              >
-                <FormControlLabel value="FP" control={<Radio />} label="FP" />
-                <FormControlLabel value="주간보험자" control={<Radio />} label="주간보험자" />
-                <FormControlLabel value="계약자" control={<Radio />} label="계약자" />
-                <FormControlLabel value="진단자1" control={<Radio />} label="진단자1" />
-                <FormControlLabel value="진단자2" control={<Radio />} label="진단자2" />
-              </RadioGroup>
-              <Button 
-                variant="contained" 
-                onClick={fetchSelectedItems}
-                disabled={!deviceType || !categoryType}
-                sx={{ ml: 2 }}
-              >
-                조회
-              </Button>
-            </Box>
-            {errors.categoryType && (
-              <Typography variant="caption" color="error" sx={{ mt: 0.5 }}>
-                항목 검색 유형을 선택해주세요.
-              </Typography>
-            )}
-          </FormControl>
-        </Box>
+              조회
+            </Button>
+          </div>
+          {errors.categoryType && (
+            <p className={styles.errorText}>항목 검색 유형을 선택해주세요.</p>
+          )}
+        </fieldset>
 
         {/* 리스트 영역 */}
-        <Box sx={{ display: 'flex', gap: 2, minHeight: 500 }}>
+        <div className={styles.lists}>
           {/* 왼쪽: 추가 가능한 항목들 */}
-          <Card sx={{ flex: 1 }}>
-            <CardHeader 
-              title="추가 가능한 항목들" 
-              titleTypographyProps={{ variant: 'h6' }}
-              sx={{ pb: 1 }}
-              action={
-                <TextField
-                  size="small"
+          <section className={styles.listPanel} aria-labelledby="search-popup-available">
+            <div className={styles.listHead}>
+              <h3 id="search-popup-available" className={styles.listTitle}>추가 가능한 항목들</h3>
+              <div className={styles.search}>
+                <Input
+                  label="항목 검색어"
+                  hideLabel
+                  type="search"
+                  size="sm"
                   placeholder="검색..."
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <SearchIcon />
-                      </InputAdornment>
-                    )
-                  }}
-                  sx={{ width: 200 }}
                 />
-              }
-            />
-            <CardContent sx={{ pt: 0, maxHeight: 400, overflow: 'auto' }}>
+              </div>
+            </div>
+            <div className={styles.listBody}>
               {loading ? (
-                <Typography variant="body2" sx={{ textAlign: 'center', py: 4 }}>
-                  로딩 중...
-                </Typography>
+                <div className={styles.center}><Spinner label="로딩 중" /></div>
               ) : (
-                <List dense>
-                  {filteredRightItems.map((item) => (
-                    <ListItem 
-                      key={item.id}
-                      component="div"
-                      sx={{ 
-                        px: 0,
-                        opacity: item.disabled ? 0.5 : 1,
-                        cursor: item.disabled ? 'default' : 'pointer',
-                        bgcolor: selectedRightItems.includes(item.id) ? 'action.selected' : 'transparent',
-                        '&:hover': {
-                          bgcolor: getHoverBackgroundColor(item)
-                        },
-                        borderRadius: 1,
-                        mb: 0.5
-                      }}
-                      onClick={() => !item.disabled && handleRightItemCheck(item.id)}
-                    >
-                      <ListItemText
-                        primary={item.title}
-                        secondary={`${item.category} : ${item.code}`}
-                        primaryTypographyProps={{ variant: 'body2' }}
-                        secondaryTypographyProps={{ variant: 'caption' }}
-                        sx={{ 
-                          '& .MuiListItemText-primary': {
-                            fontWeight: selectedRightItems.includes(item.id) ? 'bold' : 'normal'
-                          }
-                        }}
-                      />
-                    </ListItem>
-                  ))}
+                <ul className={styles.items}>
+                  {filteredRightItems.map((item) => {
+                    const selected = selectedRightItems.includes(item.id);
+
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className={styles.pickItem}
+                          aria-pressed={selected}
+                          disabled={item.disabled}
+                          onClick={() => !item.disabled && handleRightItemCheck(item.id)}
+                        >
+                          <span className={styles.itemTitle}>{item.title}</span>
+                          <span className={styles.itemMeta}>{`${item.category} : ${item.code}`}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                   {filteredRightItems.length === 0 && !loading && (
-                    <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+                    <li className={styles.emptyItem}>
                       {rightItems.length === 0 ? '조회 후 추가할 항목들을 검색해보세요.' : '검색 결과가 없습니다.'}
-                    </Typography>
+                    </li>
                   )}
-                </List>
+                </ul>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {/* 중간: 이동 버튼들 */}
-          <Box sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            justifyContent: 'center', 
-            gap: 2,
-            minWidth: 100
-          }}>
-            <Button
-              variant="contained"
-              onClick={moveToLeft}
-              disabled={selectedRightItems.length === 0}
-              startIcon={<ArrowRightIcon />}
-              sx={{ minWidth: 80 }}
-            >
+          <div className={styles.moves}>
+            <Button onClick={moveToLeft} disabled={selectedRightItems.length === 0} suffix="→">
               추가
             </Button>
-            <Button
-              variant="outlined"
-              onClick={moveToRight}
-              disabled={selectedLeftItems.length === 0}
-              startIcon={<ArrowLeftIcon />}
-              sx={{ minWidth: 80 }}
-            >
+            <Button variant="secondary" onClick={moveToRight} disabled={selectedLeftItems.length === 0} prefix="←">
               제거
             </Button>
-          </Box>
+          </div>
 
           {/* 오른쪽: 현재 조회된 항목들 */}
-          <Card sx={{ flex: 1 }}>
-            <CardHeader 
-              title="현재 구성 항목들" 
-              titleTypographyProps={{ variant: 'h6' }}
-              sx={{ pb: 1 }}
-            />
-            <CardContent sx={{ pt: 0, maxHeight: 400, overflow: 'auto' }}>
-              <List dense>
+          <section className={styles.listPanel} aria-labelledby="search-popup-current">
+            <div className={styles.listHead}>
+              <h3 id="search-popup-current" className={styles.listTitle}>현재 구성 항목들</h3>
+            </div>
+            <div className={styles.listBody}>
+              <ul className={styles.items}>
                 {leftItems.map((item, index) => (
-                  <ListItem 
-                    key={item.id} 
-                    sx={{ 
-                      px: 0,
-                      bgcolor: dragOverIndex === index ? 'action.hover' : 'transparent',
-                      borderTop: dragOverIndex === index ? '2px solid' : 'none',
-                      borderTopColor: 'primary.main',
-                      cursor: 'move'
-                    }}
+                  <li
+                    key={item.id}
+                    className={styles.dragItem}
+                    data-drag-over={dragOverIndex === index || undefined}
                     draggable
                     onDragStart={(e) => handleDragStart(e, item.id)}
                     onDragOver={(e) => handleDragOver(e, index)}
@@ -592,74 +475,26 @@ return;
                     onDrop={(e) => handleDrop(e, index)}
                     onDragEnd={handleDragEnd}
                   >
-                    <Box sx={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      minWidth: 30,
-                      mr: 1 
-                    }}>
-                      <Typography 
-                        variant="caption" 
-                        sx={{ 
-                          bgcolor: 'primary.main',
-                          color: 'primary.contrastText',
-                          borderRadius: '50%',
-                          width: 20,
-                          height: 20,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '0.7rem',
-                          fontWeight: 'bold',
-                          mr: 1
-                        }}
-                      >
-                        {index + 1}
-                      </Typography>
-                    </Box>
-                    <IconButton 
-                      size="small" 
-                      sx={{ 
-                        cursor: 'grab',
-                        '&:active': { cursor: 'grabbing' },
-                        mr: 1,
-                        color: 'text.secondary'
-                      }}
-                    >
-                      <DragIndicatorIcon fontSize="small" />
-                    </IconButton>
+                    <span className={styles.order} aria-hidden="true">{index + 1}</span>
+                    <span className={styles.grip} aria-hidden="true">⋮⋮</span>
                     <Checkbox
+                      label={item.title}
+                      helperText={`${item.category} : ${item.code}`}
                       checked={selectedLeftItems.includes(item.id)}
                       onChange={() => handleLeftItemCheck(item.id)}
-                      size="small"
                     />
-                    <ListItemText
-                      primary={item.title}
-                      secondary={`${item.category} : ${item.code}`}
-                      primaryTypographyProps={{ variant: 'body2' }}
-                      secondaryTypographyProps={{ variant: 'caption' }}
-                    />
-                  </ListItem>
+                  </li>
                 ))}
                 {leftItems.length === 0 && (
-                  <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+                  <li className={styles.emptyItem}>
                     조회 버튼을 클릭하여 현재 구성 항목들을 불러오세요.
-                  </Typography>
+                  </li>
                 )}
-              </List>
-            </CardContent>
-          </Card>
-        </Box>
-      </DialogContent>
-
-      <DialogActions sx={{ p: 2, gap: 1 }}>
-        <Button onClick={handleCancel} variant="outlined">
-          취소
-        </Button>
-        <Button onClick={handleConfirm} variant="contained" color="primary">
-          저장
-        </Button>
-      </DialogActions>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
     </Dialog>
   );
 }

@@ -1,0 +1,41 @@
+/* 로딩 표시. 색은 @ella-ds 시맨틱 변수(--eds-*)만 쓴다 */
+.global {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--eds-color-bg-canvas);
+}
+
+.globalText {
+  margin: 0;
+  color: var(--eds-color-text-link);
+  font-size: 1.125rem;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 50vh;
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+}
+
+.text {
+  margin: 0;
+  color: var(--eds-color-text-secondary);
+  font-size: 0.875rem;
+}

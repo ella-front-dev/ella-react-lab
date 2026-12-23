@@ -1,16 +1,16 @@
 'use client';
 
-import { Box, Divider } from '@mui/material';
-
 import CommonCodeDemo from '@/components/demo/CommonCodeDemo';
 import ValueToLabelDemo from '@/components/demo/ValueToLabelDemo';
 
+import styles from '../samples.module.css';
+
 export default function CommonCodeDemoPage() {
   return (
-    <Box>
+    <div className={styles.stack}>
       <CommonCodeDemo />
-      <Divider sx={{ my: 4 }} />
+      <hr className={styles.divider} />
       <ValueToLabelDemo />
-    </Box>
+    </div>
   );
 }
