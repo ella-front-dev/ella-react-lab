@@ -2,56 +2,46 @@
 
 import * as React from "react";
 
-import { Box, Button, Chip } from "@mui/material";
-import { DataGrid, GridColDef, GridPaginationModel } from "@mui/x-data-grid";
+import { Badge, Button, Pagination, Select, Table, type TableColumn } from "@ella-ds/react";
 
+import styles from "./template-editor.module.css";
 import { NodeItem } from "./types";
+
+const PAGE_SIZE_OPTIONS = [25, 50, 100].map((n) => ({ value: String(n), label: `${n}개씩` }));
 
 export function ContentDataGrid({
   rows,
   onEdit,
   onAdd,
   addButtonLabel = '+ 항목 추가',
-  height = 600,
 }: {
   rows: NodeItem[];
   onEdit: (row: NodeItem) => void;
   onAdd?: () => void;
   addButtonLabel?: string;
-  height?: number | string;
 }) {
-  const columns = React.useMemo<GridColDef<NodeItem>[]>(
+  const columns = React.useMemo<TableColumn<NodeItem>[]>(
     () => [
-      { field: "title", headerName: "제목", flex: 1, minWidth: 180 },
-      { field: "type", headerName: "유형", width: 140 },
-      { field: "code", headerName: "코드", width: 160, valueGetter: (value, row) => row?.code ?? "-" },
-      { field: "formatCode", headerName: "포맷", width: 100, valueGetter: (value, row) => row?.formatCode ?? "-" },
-      { field: "controlId", headerName: "Control ID", width: 160, valueGetter: (value, row) => row?.controlId ?? "-" },
+      { key: "title", header: "제목" },
+      { key: "type", header: "유형", width: 140 },
+      { key: "code", header: "코드", width: 160, render: (row) => row.code ?? "-" },
+      { key: "formatCode", header: "포맷", width: 100, render: (row) => row.formatCode ?? "-" },
+      { key: "controlId", header: "Control ID", width: 160, render: (row) => row.controlId ?? "-" },
       {
-        field: "status",
-        headerName: "상태",
+        key: "status",
+        header: "상태",
         width: 100,
-        renderCell: (p) => (
-          <Chip size="small" label={p.value ?? "-"} color={p.value === "ACTIVE" ? "success" : "default"} />
+        render: (row) => (
+          <Badge variant={row.status === "ACTIVE" ? "success" : "neutral"}>{row.status ?? "-"}</Badge>
         ),
       },
-      { field: "order", headerName: "순서", width: 80, type: "number" },
+      { key: "order", header: "순서", width: 80, align: "end" },
       {
-        field: "actions",
-        headerName: "작업",
+        key: "actions",
+        header: "작업",
         width: 100,
-        sortable: false,
-        filterable: false,
-        renderCell: (p) => (
-          <Button
-            size="small"
-            variant="outlined"
-            onClick={() => {
-              if (p?.row) {
-onEdit(p.row);
-}
-            }}
-          >
+        render: (row) => (
+          <Button size="sm" variant="secondary" onClick={() => onEdit(row)}>
             수정
           </Button>
         ),
@@ -60,33 +50,50 @@ onEdit(p.row);
     [onEdit]
   );
 
-  const [paginationModel, setPaginationModel] = React.useState<GridPaginationModel>({ page: 0, pageSize: 25 });
+  // DataGrid의 페이지 이동을 Pagination으로 옮긴다 (page는 0부터)
+  const [paginationModel, setPaginationModel] = React.useState({ page: 0, pageSize: 25 });
+  const pageCount = Math.max(1, Math.ceil(rows.length / paginationModel.pageSize));
+  const page = Math.min(paginationModel.page, pageCount - 1);
+  const pageRows = rows.slice(page * paginationModel.pageSize, (page + 1) * paginationModel.pageSize);
 
   return (
-    <Box sx={{ height, width: "100%" }}>
+    <div className={styles.stack}>
       {onAdd && (
-        <Box sx={{ mb: 1, display: 'flex', justifyContent: 'flex-end' }}>
-          <Button variant="contained" size="small" onClick={onAdd}>
+        <div className={styles.actions}>
+          <Button size="sm" onClick={onAdd}>
             {addButtonLabel}
           </Button>
-        </Box>
+        </div>
       )}
-      <DataGrid
-        rows={rows}
+      <Table
+        caption="하위 항목"
+        hideCaption
+        density="compact"
         columns={columns}
-        getRowId={(r) => r.id}
-        pagination
-        paginationModel={paginationModel}
-        onPaginationModelChange={setPaginationModel}
-        pageSizeOptions={[25, 50, 100]}
-        disableRowSelectionOnClick
-        onRowDoubleClick={(params) => {
-          if (params?.row) {
-onEdit(params.row);
-}
-        }}
+        rows={pageRows}
+        rowKey="id"
+        emptyText="하위 항목이 없습니다"
       />
-    </Box>
+      {rows.length > 0 && (
+        <div className={styles.pager}>
+          <Select
+            label="페이지당 행 수"
+            hideLabel
+            size="sm"
+            options={PAGE_SIZE_OPTIONS}
+            value={String(paginationModel.pageSize)}
+            onChange={(e) => setPaginationModel({ page: 0, pageSize: Number(e.target.value) })}
+          />
+          <span>총 {rows.length}개</span>
+          <Pagination
+            size="sm"
+            page={page + 1}
+            pageCount={pageCount}
+            onChange={(p) => setPaginationModel((prev) => ({ ...prev, page: p - 1 }))}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 

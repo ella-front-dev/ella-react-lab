@@ -2,18 +2,23 @@
 
 import * as React from "react";
 
-import {
-  Box,
-  Button,
-  Drawer,
-  Stack,
-  TextField,
-  MenuItem,
-  Typography,
-} from "@mui/material";
+import { Button, Input, Overlay, Select, Textarea } from "@ella-ds/react";
 import { useForm } from "react-hook-form";
 
+import styles from "./template-editor.module.css";
 import { NodeEditForm, NodeItem } from "./types";
+
+const TYPE_OPTIONS = [
+  { value: "GROUP", label: "그룹 (GROUP)" },
+  { value: "ANSWER", label: "응답 (ANSWER)" },
+  { value: "ANSWER_DETAIL", label: "응답 상세 (ANSWER_DETAIL)" },
+  { value: "SUB_ANSWER", label: "하위응답 (SUB_ANSWER)" },
+];
+
+const STATUS_OPTIONS = [
+  { value: "ACTIVE", label: "ACTIVE" },
+  { value: "INACTIVE", label: "INACTIVE" },
+];
 
 export interface EditDrawerProps {
   open: boolean;
@@ -123,121 +128,83 @@ throw new Error('수정할 항목의 ID가 없습니다');
   });
 
   return (
-    <Drawer anchor="right" open={open} onClose={onClose} keepMounted>
-      <Box component="form" onSubmit={submit} sx={{ width: { xs: 360, sm: 420 }, p: 2 }}>
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          {mode === 'create' ? '새 항목 등록' : '상세 수정'}
-        </Typography>
-        {error && (
-          <Box sx={{ mb: 2, p: 1.5, bgcolor: 'error.light', color: 'error.contrastText', borderRadius: 1 }}>
-            <Typography variant="body2">{error}</Typography>
-          </Box>
-        )}
-        <Stack spacing={2}>
-        <TextField
-          label="제목"
-          {...register("title", {
-            required: "제목은 필수입니다",
-            minLength: { value: 1, message: "최소 1자 이상 입력하세요" },
-            maxLength: { value: 100, message: "최대 100자까지 입력 가능합니다" },
-            validate: (value) => value.trim().length > 0 || "공백만 입력할 수 없습니다",
-          })}
-          error={!!errors.title}
-          helperText={errors.title?.message}
-          fullWidth
-        />
+    <Overlay open={open} onClose={onClose}>
+      <form
+        className={styles.drawer}
+        onSubmit={submit}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-drawer-title"
+      >
+        <div className={styles.stack}>
+          <h2 id="edit-drawer-title" className={styles.sectionTitle}>
+            {mode === 'create' ? '새 항목 등록' : '상세 수정'}
+          </h2>
+          {error && (
+            <div className={styles.error} role="alert">{error}</div>
+          )}
+          <Input
+            label="제목"
+            {...register("title", {
+              required: "제목은 필수입니다",
+              minLength: { value: 1, message: "최소 1자 이상 입력하세요" },
+              maxLength: { value: 100, message: "최대 100자까지 입력 가능합니다" },
+              validate: (value) => value.trim().length > 0 || "공백만 입력할 수 없습니다",
+            })}
+            errorMessage={errors.title?.message}
+          />
 
-          <TextField select label="유형" {...register("type")} fullWidth>
-            <MenuItem value="GROUP">📁 그룹 (GROUP)</MenuItem>
-            <MenuItem value="ANSWER">💬 응답 (ANSWER)</MenuItem>
-            <MenuItem value="ANSWER_DETAIL">📝 응답 상세 (ANSWER_DETAIL)</MenuItem>
-            <MenuItem value="SUB_ANSWER">↳ 하위응답 (SUB_ANSWER)</MenuItem>
-          </TextField>
+          <Select label="유형" {...register("type")} options={TYPE_OPTIONS} />
 
-        <TextField
-          label="코드"
-          {...register("code")}
-          placeholder="예: A0010_ANSR_001"
-          fullWidth
-        />
+          <Input label="코드" {...register("code")} placeholder="예: A0010_ANSR_001" />
 
-        <TextField
-          label="포맷 코드"
-          {...register("formatCode")}
-          placeholder="예: TEXT, RADI, CHBX, DATE"
-          fullWidth
-        />
+          <Input label="포맷 코드" {...register("formatCode")} placeholder="예: TEXT, RADI, CHBX, DATE" />
 
-        <TextField
-          label="Control ID"
-          {...register("controlId")}
-          placeholder="예: A0010_que1_rdg"
-          fullWidth
-        />
+          <Input label="Control ID" {...register("controlId")} placeholder="예: A0010_que1_rdg" />
 
-        <TextField
-          label="Control Value"
-          {...register("controlValue")}
-          placeholder="예: 1, 2"
-          fullWidth
-        />
+          <Input label="Control Value" {...register("controlValue")} placeholder="예: 1, 2" />
 
-        <TextField
-          label="비고"
-          {...register("remark")}
-          placeholder="비고 사항"
-          multiline
-          minRows={2}
-          fullWidth
-        />
+          <Textarea label="비고" {...register("remark")} placeholder="비고 사항" rows={2} />
 
-        <TextField
-          label="설명"
-          {...register("description", {
-            maxLength: { value: 500, message: "설명은 500자 이하여야 합니다" },
-          })}
-          error={!!errors.description}
-          helperText={errors.description?.message}
-          multiline
-          minRows={2}
-          fullWidth
-        />
+          <Textarea
+            label="설명"
+            {...register("description", {
+              maxLength: { value: 500, message: "설명은 500자 이하여야 합니다" },
+            })}
+            errorMessage={errors.description?.message}
+            rows={2}
+          />
 
-          <TextField select label="상태" {...register("status")} fullWidth>
-            <MenuItem value="ACTIVE">ACTIVE</MenuItem>
-            <MenuItem value="INACTIVE">INACTIVE</MenuItem>
-          </TextField>
+          <Select label="상태" {...register("status")} options={STATUS_OPTIONS} />
 
-        <TextField
-          label="순서"
-          type="number"
-          inputProps={{ inputMode: "numeric" }}
-          {...register("order", { 
-            valueAsNumber: true,
-            min: { value: 0, message: "0 이상이어야 합니다" },
-            max: { value: 9999, message: "9999 이하여야 합니다" },
-            validate: (value) => {
-              if (value === undefined || value === null) {
+          <Input
+            label="순서"
+            type="number"
+            inputMode="numeric"
+            {...register("order", {
+              valueAsNumber: true,
+              min: { value: 0, message: "0 이상이어야 합니다" },
+              max: { value: 9999, message: "9999 이하여야 합니다" },
+              validate: (value) => {
+                if (value === undefined || value === null) {
 return true;
 }
 
-              return Number.isInteger(value) || "정수만 허용됩니다";
-            },
-          })}
-          error={!!errors.order}
-          helperText={errors.order?.message}
-          fullWidth
-        />
+                return Number.isInteger(value) || "정수만 허용됩니다";
+              },
+            })}
+            errorMessage={errors.order?.message}
+          />
 
-          <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ pt: 1 }}>
-            <Button onClick={onClose} color="inherit" variant="outlined" disabled={isSaving}>취소</Button>
-            <Button type="submit" variant="contained" disabled={isSubmitting || isSaving}>
+          <div className={styles.actions}>
+            <Button type="button" variant="secondary" onClick={onClose} disabled={isSaving}>취소</Button>
+            <Button type="submit" disabled={isSubmitting || isSaving} loading={isSaving}>
               {isSaving ? '저장 중...' : '저장'}
             </Button>
-          </Stack>
-        </Stack>
-      </Box>
-    </Drawer>
+          </div>
+        </div>
+      </form>
+    </Overlay>
   );
 }
 

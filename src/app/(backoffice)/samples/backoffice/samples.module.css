@@ -1,0 +1,205 @@
+/* Back Office 샘플 화면 공통 스타일. 색은 @ella-ds 시맨틱 변수(--eds-*)만 쓴다 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  color: var(--eds-color-text-primary);
+  font-family: var(--eds-font-family-base);
+}
+
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.lead {
+  margin: 0.25rem 0 0;
+  color: var(--eds-color-text-secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.subTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--eds-color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rowEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  color: var(--eds-color-text-secondary);
+}
+
+.truncate {
+  display: block;
+  max-width: 300px;
+  overflow: hidden;
+  color: var(--eds-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.code {
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+.inlineCode {
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+.notice,
+.noticeSuccess,
+.noticeDanger {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--eds-color-feedback-info-border);
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-feedback-info-bg);
+  color: var(--eds-color-feedback-info-text);
+  font-size: 0.875rem;
+}
+
+.noticeSuccess {
+  border-color: var(--eds-color-feedback-success-border);
+  background: var(--eds-color-feedback-success-bg);
+  color: var(--eds-color-feedback-success-text);
+}
+
+.noticeDanger {
+  border-color: var(--eds-color-feedback-danger-border);
+  background: var(--eds-color-feedback-danger-bg);
+  color: var(--eds-color-feedback-danger-text);
+}
+
+.subPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--eds-radius-control);
+  background: var(--eds-color-bg-subtle);
+}
+
+.scrollBox {
+  max-height: 300px;
+}
+
+.divider {
+  width: 100%;
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--eds-color-border-default);
+}
+
+/* 탭 (ella-ds에 없어 직접 만든다: role=tablist + 화살표 키 이동) */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--eds-color-border-default);
+}
+
+.tab {
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--eds-color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--eds-color-text-primary);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--eds-color-action-primary-bg);
+  color: var(--eds-color-text-link);
+  font-weight: 700;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--eds-color-border-focus);
+  outline-offset: -2px;
+}
+
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 0;
+}

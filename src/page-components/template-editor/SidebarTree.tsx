@@ -2,11 +2,24 @@
 
 import * as React from "react";
 
-import { ExpandMore, ChevronRight } from "@mui/icons-material";
-import { Box, List, ListItem, ListItemButton, ListItemText, Collapse, Typography } from "@mui/material";
-
 import { getChildren, getRootNodes } from "./mock";
+import styles from "./template-editor.module.css";
 import { NodeItem } from "./types";
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path
+        d={open ? "M4 6l4 4 4-4" : "M6 4l4 4-4 4"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function SidebarTree({
   nodes,
@@ -37,16 +50,12 @@ export function SidebarTree({
   if (nodes.length === 0) {
 
     return (
-      <Box sx={{ p: 2, textAlign: 'center' }}>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          등록된 항목이 없습니다
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          상단의 &quot;그룹 추가&quot; 버튼으로
-          <br />
-          첫 항목을 만들어보세요
-        </Typography>
-      </Box>
+      <div className={styles.treeEmpty}>
+        <p className={styles.muted}>등록된 항목이 없습니다</p>
+        <p className={styles.muted}>
+          상단의 &quot;그룹 추가&quot; 버튼으로 첫 항목을 만들어보세요
+        </p>
+      </div>
     );
   }
 
@@ -70,60 +79,43 @@ export function SidebarTree({
     const isSelected = selectedNodeId === node.id;
 
     return (
-      <React.Fragment key={node.id}>
-        <ListItem 
-          disablePadding 
-          sx={{ pl: level * 2 }}
-        >
-          <ListItemButton
-            selected={isSelected}
+      <li key={node.id}>
+        <div className={styles.treeRow} style={{ paddingLeft: `${level}rem` }}>
+          {hasChildren ? (
+            <button
+              type="button"
+              className={styles.treeToggle}
+              aria-expanded={isExpanded}
+              aria-label={`${node.title} ${isExpanded ? "접기" : "펼치기"}`}
+              onClick={() => toggleExpand(node.id)}
+            >
+              <Chevron open={isExpanded} />
+            </button>
+          ) : (
+            <span className={styles.treeSpacer} aria-hidden="true" />
+          )}
+          <button
+            type="button"
+            className={styles.treeItem}
+            aria-current={isSelected ? "true" : undefined}
             onClick={() => onSelect(node.id)}
-            sx={{ py: 0.5 }}
           >
-            {hasChildren && (
-              <Box
-                component="span"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleExpand(node.id);
-                }}
-                sx={{ 
-                  display: 'inline-flex', 
-                  mr: 0.5,
-                  cursor: 'pointer',
-                  '& svg': { fontSize: 16 }
-                }}
-              >
-                {isExpanded ? <ExpandMore /> : <ChevronRight />}
-              </Box>
-            )}
-            {!hasChildren && <Box sx={{ width: 20, mr: 0.5 }} />}
-            <ListItemText 
-              primary={`${node.title}`}
-              secondary={node.type}
-              primaryTypographyProps={{ variant: 'body2', fontSize: '0.875rem' }}
-              secondaryTypographyProps={{ variant: 'caption', fontSize: '0.75rem' }}
-            />
-          </ListItemButton>
-        </ListItem>
-        {hasChildren && (
-          <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
-              {children.map((child) => renderNode(child, level + 1))}
-            </List>
-          </Collapse>
+            <span>{node.title}</span>
+            <span className={styles.treeType}>{node.type}</span>
+          </button>
+        </div>
+        {hasChildren && isExpanded && (
+          <ul>{children.map((child) => renderNode(child, level + 1))}</ul>
         )}
-      </React.Fragment>
+      </li>
     );
   };
 
 
   return (
-    <Box sx={{ height: "100%", overflow: "auto" }}>
-      <List component="nav" disablePadding>
-        {roots.map((r) => renderNode(r, 0))}
-      </List>
-    </Box>
+    <nav aria-label="서식 구조">
+      <ul className={styles.tree}>{roots.map((r) => renderNode(r, 0))}</ul>
+    </nav>
   );
 }
 

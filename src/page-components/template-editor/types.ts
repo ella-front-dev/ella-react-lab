@@ -3,7 +3,8 @@
 // API 구조: FORM > GROUP > ANSWER > ANSWER_DETAIL > SUB_ANSWER
 export type NodeType = "FORM" | "GROUP" | "ANSWER" | "ANSWER_DETAIL" | "SUB_ANSWER";
 
-export interface NodeItem {
+// type 별칭: @ella-ds Table의 Row(Record<string, unknown>) 제약을 만족시키려고 interface 대신 쓴다
+export type NodeItem = {
   id: string;
   parentId: string | null;
   title: string;
@@ -30,7 +31,7 @@ export interface NodeItem {
   controlValue?: string;
   remark?: string;
   sqno?: number;
-}
+};
 
 export interface NodeEditForm {
   title: string;

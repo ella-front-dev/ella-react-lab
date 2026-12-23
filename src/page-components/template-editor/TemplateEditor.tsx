@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Box, Button, Chip, Container, Paper, Stack, TextField, Typography, Divider } from "@mui/material";
+import { Badge, Button, Card, Input, Spinner, Textarea } from "@ella-ds/react";
 
 import { ContentDataGrid } from "./ContentDataGrid";
 import { EditDrawer } from "./EditDrawer";
@@ -18,6 +18,7 @@ import {
   FormDetailView 
 } from "./NodeDetailViews";
 import { SidebarTree } from "./SidebarTree";
+import styles from "./template-editor.module.css";
 import { NodeItem } from "./types";
 
 interface TemplateEditorProps {
@@ -110,11 +111,11 @@ return "항목 추가";
 }
     switch (selectedNodeDetail.type) {
       case "GROUP":
-        return "💬 응답 추가";
+        return "+ 응답 추가";
       case "ANSWER":
-        return "📝 응답상세 추가";
+        return "+ 응답상세 추가";
       case "ANSWER_DETAIL":
-        return "↳ 하위응답 추가";
+        return "+ 하위응답 추가";
       default:
         return "항목 추가";
     }
@@ -224,170 +225,127 @@ childType = "SUB_ANSWER";
     return null;
   }
 
+  const openEditSelected = () => {
+    if (!selectedNodeDetail) {
+return;
+}
+    setEditingItem(selectedNodeDetail);
+    setDrawerMode('edit');
+    setDrawerOpen(true);
+  };
+
   return (
-    <Container maxWidth={false} sx={{ py: 3 }}>
-      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-        <Stack spacing={2}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Typography variant="h5">
-              {mode === "create" ? "📋 새 서식 폼 등록" : "📝 서식 폼 수정"}
-            </Typography>
-            <Button variant="outlined" onClick={() => router.back()}>
+    <main className={styles.page}>
+      <Card>
+        <div className={styles.stack}>
+          <div className={styles.headerRow}>
+            <h1 className={styles.title}>
+              {mode === "create" ? "새 서식 폼 등록" : "서식 폼 수정"}
+            </h1>
+            <Button variant="secondary" onClick={() => router.back()}>
               취소
             </Button>
-          </Box>
+          </div>
 
-          <Divider />
-
-          <TextField
+          <Input
             label="서식 폼 이름"
             placeholder="예: 고객 가입 신청서"
             value={formName}
             onChange={(e) => setFormName(e.target.value)}
             required
-            fullWidth
           />
 
-          <TextField
+          <Textarea
             label="서식 폼 설명"
             placeholder="이 서식의 용도를 설명해주세요"
             value={formDescription}
             onChange={(e) => setFormDescription(e.target.value)}
-            multiline
             rows={3}
-            fullWidth
           />
-        </Stack>
-      </Paper>
+        </div>
+      </Card>
 
-      <Paper elevation={2} sx={{ height: "calc(100vh - 400px)", minHeight: 600, display: "flex", flexDirection: "column" }}>
-        <Stack direction="row" spacing={0} sx={{ flex: 1, overflow: "hidden" }}>
-          {/* Left: Tree */}
-          <Box sx={{ width: 300, borderRight: 1, borderColor: "divider", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-            <Box sx={{ p: 1, display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
-              <Typography variant="subtitle2">구조 설계</Typography>
-              <Button size="small" variant="outlined" onClick={handleAddRootGroup}>
-                📁 그룹 추가
+      <div className={styles.workspace}>
+        {/* Left: Tree */}
+        <aside className={styles.sidebar}>
+          <div className={styles.sidebarHead}>
+            <h2 className={styles.sectionTitle}>구조 설계</h2>
+            <Button size="sm" variant="secondary" onClick={handleAddRootGroup}>
+              + 그룹 추가
+            </Button>
+          </div>
+          <div className={styles.sidebarBody}>
+            <SidebarTree nodes={treeNodes} selectedNodeId={selectedNodeId ?? undefined} onSelect={(id) => setSelectedNodeId(id)} />
+          </div>
+        </aside>
+
+        {/* Right: Main content with table */}
+        <section className={styles.main} aria-label="선택한 항목">
+          {/* 선택된 노드 상세 정보 */}
+          {selectedNodeDetail && (
+            <div className={styles.detail}>
+              <div>
+                <h2 className={styles.detailTitle}>
+                  {selectedNodeDetail.title}
+                  <Badge variant="info">{selectedNodeDetail.type}</Badge>
+                </h2>
+                <div className={styles.stack}>
+                  {selectedNodeDetail.description && (
+                    <p className={styles.muted}>{selectedNodeDetail.description}</p>
+                  )}
+
+                  {/* 타입별 상세 정보 렌더링 */}
+                  {selectedNodeDetail.type === 'GROUP' && <GroupDetailView node={selectedNodeDetail} />}
+                  {selectedNodeDetail.type === 'ANSWER' && <AnswerDetailView node={selectedNodeDetail} />}
+                  {selectedNodeDetail.type === 'ANSWER_DETAIL' && <AnswerDetailItemView node={selectedNodeDetail} />}
+                  {selectedNodeDetail.type === 'SUB_ANSWER' && <SubAnswerDetailView node={selectedNodeDetail} />}
+                  {selectedNodeDetail.type === 'FORM' && <FormDetailView node={selectedNodeDetail} />}
+                </div>
+              </div>
+              <Button variant="secondary" size="sm" onClick={openEditSelected}>
+                수정
               </Button>
-            </Box>
-            <Divider sx={{ flexShrink: 0 }} />
-            <Box sx={{ flex: 1, overflow: "auto" }}>
-              <SidebarTree nodes={treeNodes} selectedNodeId={selectedNodeId ?? undefined} onSelect={(id) => setSelectedNodeId(id)} />
-            </Box>
-          </Box>
+            </div>
+          )}
 
-          {/* Right: Main content with grid */}
-          <Box sx={{ flex: 1, p: 2, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-            {/* 선택된 노드 상세 정보 */}
-            {selectedNodeDetail && (
-              <Paper 
-                sx={{ 
-                  p: 2, 
-                  mb: 2, 
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  '&:hover': {
-                    bgcolor: 'action.hover',
-                    boxShadow: 3,
-                  }
-                }} 
-                elevation={1}
-                onClick={() => {
-                  setEditingItem(selectedNodeDetail);
-                  setDrawerMode('edit');
-                  setDrawerOpen(true);
-                }}
-              >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <Box sx={{ flex: 1 }}>
-                    <Typography variant="h6" gutterBottom>
-                      {selectedNodeDetail.title}
-                      <Chip 
-                        label={selectedNodeDetail.type} 
-                        size="small" 
-                        sx={{ ml: 1 }}
-                        color="primary"
-                        variant="outlined"
-                      />
-                    </Typography>
-                    <Stack spacing={1}>
-                      {selectedNodeDetail.description && (
-                        <Typography variant="body2" color="text.secondary">
-                          {selectedNodeDetail.description}
-                        </Typography>
-                      )}
-                      
-                      {/* 타입별 상세 정보 렌더링 */}
-                      {selectedNodeDetail.type === 'GROUP' && <GroupDetailView node={selectedNodeDetail} />}
-                      {selectedNodeDetail.type === 'ANSWER' && <AnswerDetailView node={selectedNodeDetail} />}
-                      {selectedNodeDetail.type === 'ANSWER_DETAIL' && <AnswerDetailItemView node={selectedNodeDetail} />}
-                      {selectedNodeDetail.type === 'SUB_ANSWER' && <SubAnswerDetailView node={selectedNodeDetail} />}
-                      {selectedNodeDetail.type === 'FORM' && <FormDetailView node={selectedNodeDetail} />}
-                    </Stack>
-                  </Box>
-                  <Button 
-                    variant="outlined" 
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditingItem(selectedNodeDetail);
-                      setDrawerMode('edit');
-                      setDrawerOpen(true);
-                    }}
-                    sx={{ ml: 2 }}
-                  >
-                    수정
-                  </Button>
-                </Box>
-              </Paper>
-            )}
+          {/* 하위 항목 리스트 */}
+          <div className={styles.listHead}>
+            <h3>
+              하위 항목 목록
+              {selectedNodeDetail && <span className={styles.muted}> ({detailRows.length}개)</span>}
+            </h3>
+          </div>
+          {isLoadingDetail ? (
+            <Spinner label="로딩 중" />
+          ) : (
+            <ContentDataGrid
+              rows={detailRows}
+              onEdit={handleEdit}
+              onAdd={selectedNodeId ? handleAdd : undefined}
+              addButtonLabel={getAddButtonLabel()}
+            />
+          )}
+        </section>
 
-            {/* 하위 항목 리스트 */}
-            <Box sx={{ mb: 1, display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-              <Typography variant="h6">하위 항목 목록</Typography>
-              {selectedNodeDetail && (
-                <Typography variant="body2" color="text.secondary">
-                  ({detailRows.length}개)
-                </Typography>
-              )}
-            </Box>
-            {isLoadingDetail ? (
-              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Typography variant="body2" color="text.secondary">로딩 중...</Typography>
-              </Box>
-            ) : (
-              <Box sx={{ flex: 1, overflow: "hidden" }}>
-                <ContentDataGrid
-                  rows={detailRows}
-                  onEdit={handleEdit}
-                  onAdd={selectedNodeId ? handleAdd : undefined}
-                  addButtonLabel={getAddButtonLabel()}
-                  height={"100%"}
-                />
-              </Box>
-            )}
-          </Box>
+        {/* 편집 패널 */}
+        <EditDrawer
+          open={isDrawerOpen}
+          item={editingItem}
+          mode={drawerMode}
+          parentId={drawerMode === 'create' ? selectedNodeId : undefined}
+          onClose={() => setDrawerOpen(false)}
+          onSave={handleSave}
+        />
+      </div>
 
-          {/* Right Drawer: Edit */}
-          <EditDrawer
-            open={isDrawerOpen}
-            item={editingItem}
-            mode={drawerMode}
-            parentId={drawerMode === 'create' ? selectedNodeId : undefined}
-            onClose={() => setDrawerOpen(false)}
-            onSave={handleSave}
-          />
-        </Stack>
-      </Paper>
-
-      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 3 }}>
-        <Button variant="outlined" size="large" onClick={() => router.back()}>
+      <div className={styles.actions}>
+        <Button variant="secondary" size="lg" onClick={() => router.back()}>
           취소
         </Button>
-        <Button variant="contained" size="large" onClick={handleSubmit}>
+        <Button size="lg" onClick={handleSubmit}>
           {mode === "create" ? "서식 폼 생성" : "서식 폼 수정"}
         </Button>
-      </Box>
-    </Container>
+      </div>
+    </main>
   );
 }
