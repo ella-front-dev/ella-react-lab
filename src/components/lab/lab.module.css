@@ -1,0 +1,318 @@
+/* 연습장 틀(헤더·사이드바·목록·상세) 스타일. 색·글꼴·모서리는 @ella-ds 시맨틱 변수(--eds-*)만 쓴다 */
+.shell {
+  min-height: 100vh;
+  background: var(--eds-color-bg-canvas);
+  color: var(--eds-color-text-primary);
+  font-family: var(--eds-font-family-base);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--eds-color-border-default);
+  background: var(--eds-color-bg-surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--eds-color-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brandMark {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--eds-color-action-primary-bg);
+}
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  height: 100%;
+  margin-left: auto;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border-bottom: 3px solid transparent;
+  color: var(--eds-color-text-secondary);
+  text-decoration: none;
+}
+
+.tab[aria-current='page'] {
+  border-bottom-color: var(--eds-color-action-primary-bg);
+  color: var(--eds-color-text-primary);
+  font-weight: 700;
+}
+
+.menuButton {
+  display: inline-flex;
+}
+
+.body {
+  display: flex;
+}
+
+.aside {
+  display: none;
+  flex-shrink: 0;
+  width: 240px;
+  min-height: calc(100vh - 56px);
+  border-right: 1px solid var(--eds-color-border-default);
+  background: var(--eds-color-bg-surface);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+}
+
+.drawer {
+  width: 260px;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--eds-color-bg-surface);
+}
+
+@media (min-width: 768px) {
+  .menuButton {
+    display: none;
+  }
+
+  .aside {
+    display: block;
+  }
+
+  .main {
+    padding: 32px;
+  }
+}
+
+/* 사이드바 실험 목록 */
+.nav {
+  padding: 16px;
+}
+
+.navGroup + .navGroup {
+  margin-top: 16px;
+}
+
+.navHeading {
+  margin: 0 0 4px;
+  color: var(--eds-color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.navList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: block;
+  padding: 6px 12px;
+  border-radius: var(--eds-radius-control);
+  color: var(--eds-color-text-primary);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--eds-color-bg-subtle);
+}
+
+.navLink[aria-current='page'] {
+  background: var(--eds-color-bg-subtle);
+  color: var(--eds-color-text-link);
+  font-weight: 700;
+}
+
+.navSteps {
+  margin: 2px 0 4px;
+  padding: 0 0 0 12px;
+  list-style: none;
+  font-size: 13px;
+}
+
+.navSteps a {
+  display: block;
+  padding: 3px 12px;
+  color: var(--eds-color-text-secondary);
+  text-decoration: none;
+}
+
+.navSteps a:hover {
+  color: var(--eds-color-text-link);
+}
+
+/* 실험·샘플 목록 */
+.pageTitle {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pageLead {
+  margin: 0 0 24px;
+  color: var(--eds-color-text-secondary);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+.cardLink {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cardLink > * {
+  height: 100%;
+}
+
+.cardLink:hover .cardTitle {
+  color: var(--eds-color-text-link);
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--eds-color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--eds-radius-card);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cardText {
+  margin: 0;
+  color: var(--eds-color-text-secondary);
+  font-size: 14px;
+}
+
+.meta {
+  color: var(--eds-color-text-secondary);
+  font-size: 13px;
+}
+
+.empty {
+  margin-bottom: 24px;
+  padding: 32px 16px;
+  border: 1px solid var(--eds-color-border-default);
+  border-radius: var(--eds-radius-card);
+  background: var(--eds-color-bg-surface);
+  text-align: center;
+}
+
+/* 실험 상세 */
+.detailHead {
+  margin-bottom: 24px;
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stepNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  margin-bottom: 40px;
+  scroll-margin-top: 72px;
+}
+
+.stepTitle {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--eds-color-action-primary-bg);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.recordSection + .recordSection {
+  margin-top: 16px;
+}
+
+.recordLabel {
+  margin: 0 0 4px;
+  color: var(--eds-color-text-link);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.recordText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.demoHeading {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는다 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -4,91 +4,70 @@ import { useState } from 'react';
 
 import Link from 'next/link';
 
-import { Box, Card, CardActionArea, CardContent, Chip, Typography } from '@mui/material';
+import { Badge, Button, Card } from '@ella-ds/react';
 
 import ExampleBadge from '@/components/lab/ExampleBadge';
+import styles from '@/components/lab/lab.module.css';
 import { categories, experiments, records } from '@/lab/experiments';
-import { LAB_DESKTOP } from '@/lab/layout';
+import type { Experiment } from '@/lab/experiments';
 
 const ALL = '전체';
+
+/** 카테고리·상태 배지 (목록 카드와 상세 머리에서 같이 쓴다) */
+export function ExperimentBadges({ experiment }: { experiment: Experiment }) {
+  return (
+    <div className={styles.badges}>
+      <Badge>{experiment.category}</Badge>
+      {experiment.example ? (
+        <ExampleBadge />
+      ) : (
+        <Badge variant={experiment.status === 'done' ? 'success' : 'info'}>{experiment.status === 'done' ? '완료' : '진행 중'}</Badge>
+      )}
+      {experiment.steps.length > 1 && <Badge variant="info">{experiment.steps.length}단계</Badge>}
+      {experiment.date && <span className={styles.meta}>{experiment.date}</span>}
+    </div>
+  );
+}
 
 export default function LabHome() {
   const [category, setCategory] = useState(ALL);
   const visible = category === ALL ? experiments : experiments.filter((e) => e.category === category);
 
   return (
-    <Box>
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 2 }}>
-        실험
-      </Typography>
+    <div>
+      <h1 className={styles.pageTitle}>실험</h1>
+      <p className={styles.pageLead}>직접 겪은 문제를 문제 → 시도 → 결과로 적고, 데모로 다시 만들어 본 기록입니다.</p>
 
-      <Box role="group" aria-label="카테고리 필터" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
+      <div role="group" aria-label="카테고리 필터" className={styles.filters}>
         {[ALL, ...categories].map((c) => (
-          <Chip
-            key={c}
-            label={c}
-            clickable
-            color={c === category ? 'primary' : 'default'}
-            variant={c === category ? 'filled' : 'outlined'}
-            aria-pressed={c === category}
-            onClick={() => setCategory(c)}
-          />
+          <Button key={c} size="sm" variant={c === category ? 'primary' : 'secondary'} aria-pressed={c === category} onClick={() => setCategory(c)}>
+            {c}
+          </Button>
         ))}
-      </Box>
+      </div>
 
       {records.length === 0 && (
-        <Box sx={{ py: 4, mb: 3, textAlign: 'center', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-          <Typography sx={{ fontWeight: 700 }}>아직 기록이 없습니다</Typography>
-          <Typography variant="body2" color="text.secondary">
-            직접 해 본 실험의 문제·시도·결과를 src/lab/experiments.ts에 적으면 여기에 쌓입니다. 아래 카드는 틀을 보여 주는 예시입니다.
-          </Typography>
-        </Box>
+        <div className={styles.empty}>
+          <p className={styles.cardTitle}>아직 기록이 없습니다</p>
+          <p className={styles.cardText}>직접 해 본 실험의 문제·시도·결과를 src/lab/experiments.ts에 적으면 여기에 쌓입니다.</p>
+        </div>
       )}
 
       {visible.length > 0 && (
-        <Box
-          component="ul"
-          sx={{
-            listStyle: 'none',
-            m: 0,
-            p: 0,
-            display: 'grid',
-            gap: 2,
-            gridTemplateColumns: '1fr',
-            [LAB_DESKTOP]: { gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' },
-          }}
-        >
+        <ul className={styles.grid}>
           {visible.map((e) => (
             <li key={e.slug}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardActionArea component={Link} href={`/lab/${e.slug}`} sx={{ height: '100%' }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
-                      <Chip size="small" label={e.category} />
-                      {e.example ? (
-                        <ExampleBadge />
-                      ) : (
-                        <Chip
-                          size="small"
-                          variant="outlined"
-                          color={e.status === 'done' ? 'success' : 'warning'}
-                          label={e.status === 'done' ? '완료' : '진행 중'}
-                        />
-                      )}
-                    </Box>
-                    <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>
-                      {e.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {e.summary}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-              </Card>
+              <Link href={`/lab/${e.slug}`} className={styles.cardLink}>
+                <Card>
+                  <ExperimentBadges experiment={e} />
+                  <h2 className={styles.cardTitle}>{e.title}</h2>
+                  <p className={styles.cardText}>{e.summary}</p>
+                </Card>
+              </Link>
             </li>
           ))}
-        </Box>
+        </ul>
       )}
-    </Box>
+    </div>
   );
 }

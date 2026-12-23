@@ -64,7 +64,7 @@
   overflow: auto;
   border-radius: var(--eds-radius-control);
   background: var(--eds-color-bg-subtle);
-  font-family: var(--font-geist-mono, monospace);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.75rem;
   list-style: none;
 }
@@ -129,7 +129,7 @@
   margin-bottom: 1.5rem;
 }
 
-.record h2 {
+.record h4 {
   margin: 0 0 0.25rem;
   font-size: 0.875rem;
   color: var(--eds-color-text-secondary);
@@ -140,7 +140,7 @@
   padding: 0.75rem;
   border-radius: var(--eds-radius-control);
   background: var(--eds-color-bg-subtle);
-  font-family: var(--font-geist-mono, monospace);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.8125rem;
   white-space: pre-wrap;
 }
@@ -152,5 +152,5 @@
 }
 
 .evidence code {
-  font-family: var(--font-geist-mono, monospace);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }

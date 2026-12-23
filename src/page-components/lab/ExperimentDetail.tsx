@@ -1,14 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import { Button, Card } from '@ella-ds/react';
 
-import { Box, Button, Chip, Paper, Typography } from '@mui/material';
-
-import type { Experiment } from '@/lab/experiments';
-
-import ExampleBadge from '@/components/lab/ExampleBadge';
+import styles from '@/components/lab/lab.module.css';
+import type { Experiment, ExperimentStep } from '@/lab/experiments';
 import { labDemos } from '@/page-components/lab/demos';
 import RecordExtras from '@/page-components/lab/demos/RecordExtras';
+import { ExperimentBadges } from '@/page-components/lab/LabHome';
 
 const sections = [
   { key: 'problem', label: '문제' },
@@ -16,67 +14,76 @@ const sections = [
   { key: 'result', label: '결과' },
 ] as const;
 
-export default function ExperimentDetail({ experiment }: { experiment: Experiment }) {
-  const Demo = labDemos[experiment.slug];
+function StepRecord({ step, id, multi }: { step: ExperimentStep; id: string; multi: boolean }) {
+  const Demo = step.demo ? labDemos[step.demo] : undefined;
 
   return (
-    <Box component="article">
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-        <Chip size="small" label={experiment.category} />
-        {experiment.example ? (
-          <ExampleBadge />
-        ) : (
-          <Chip
-            size="small"
-            variant="outlined"
-            color={experiment.status === 'done' ? 'success' : 'warning'}
-            label={experiment.status === 'done' ? '완료' : '진행 중'}
-          />
-        )}
-        {experiment.date && (
-          <Typography variant="body2" color="text.secondary" component="span">
-            {experiment.date}
-          </Typography>
-        )}
-      </Box>
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
-        {experiment.title}
-      </Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        {experiment.summary}
-      </Typography>
-
-      <Paper variant="outlined" component="section" aria-label="기록" sx={{ p: 3, mb: 3 }}>
+    <section id={id} aria-labelledby={`${id}-title`} className={styles.step}>
+      {multi ? (
+        <h2 id={`${id}-title`} className={styles.stepTitle}>
+          {step.title}
+        </h2>
+      ) : (
+        <h2 id={`${id}-title`} className={styles.srOnly}>
+          기록
+        </h2>
+      )}
+      <Card>
         {sections.map((s) => (
-          <Box key={s.key} sx={{ '& + &': { mt: 2 } }}>
-            <Typography component="h2" variant="subtitle2" color="primary">
-              {s.label}
-            </Typography>
-            <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
-              {experiment[s.key]}
-            </Typography>
-          </Box>
+          <div key={s.key} className={styles.recordSection}>
+            <h3 className={styles.recordLabel}>{s.label}</h3>
+            <p className={styles.recordText}>{step[s.key]}</p>
+          </div>
         ))}
-      </Paper>
+      </Card>
 
-      <RecordExtras experiment={experiment} />
+      <RecordExtras step={step} />
 
-      <Box component="section" aria-labelledby="demo-heading">
-        <Typography id="demo-heading" component="h2" variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
-          데모
-        </Typography>
-        {Demo ? (
+      {Demo && (
+        <>
+          <h3 className={styles.demoHeading}>데모</h3>
           <Demo />
-        ) : experiment.demoHref ? (
-          <Button variant="contained" component={Link} href={experiment.demoHref}>
-            샘플 화면에서 보기
-          </Button>
-        ) : (
-          <Typography variant="body2" color="text.secondary">
-            아직 데모가 없습니다
-          </Typography>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function ExperimentDetail({ experiment }: { experiment: Experiment }) {
+  const multi = experiment.steps.length > 1;
+
+  return (
+    <article>
+      <header className={styles.detailHead}>
+        <ExperimentBadges experiment={experiment} />
+        <h1 className={styles.pageTitle}>{experiment.title}</h1>
+        <p className={styles.pageLead}>{experiment.summary}</p>
+        {experiment.sampleHref && (
+          <div className={styles.detailActions}>
+            <Button variant="secondary" size="sm" href={experiment.sampleHref}>
+              원래 화면 보기 (샘플)
+            </Button>
+          </div>
         )}
-      </Box>
-    </Box>
+      </header>
+
+      {multi && (
+        <nav aria-label="단계">
+          <ol className={styles.stepNav}>
+            {experiment.steps.map((step, i) => (
+              <li key={step.title ?? i}>
+                <Button variant="ghost" size="sm" href={`#step-${i + 1}`}>
+                  {step.title}
+                </Button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      {experiment.steps.map((step, i) => (
+        <StepRecord key={step.title ?? i} step={step} id={`step-${i + 1}`} multi={multi} />
+      ))}
+    </article>
   );
 }

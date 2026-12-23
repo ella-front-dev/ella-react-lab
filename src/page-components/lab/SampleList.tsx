@@ -2,49 +2,44 @@
 
 import Link from 'next/link';
 
-import { Box, Card, CardActionArea, CardContent, Typography } from '@mui/material';
+import { Button, Card } from '@ella-ds/react';
 
-import { LAB_DESKTOP } from '@/lab/layout';
+import styles from '@/components/lab/lab.module.css';
 import { samples } from '@/lab/samples';
 
 export default function SampleList() {
   return (
-    <Box>
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
-        샘플
-      </Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        예전에 만든 화면을 그대로 둔 곳입니다. 각 샘플은 원래 레이아웃으로 열립니다.
-      </Typography>
-      <Box
-        component="ul"
-        sx={{
-          listStyle: 'none',
-          m: 0,
-          p: 0,
-          display: 'grid',
-          gap: 2,
-          gridTemplateColumns: '1fr',
-          [LAB_DESKTOP]: { gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' },
-        }}
-      >
+    <div>
+      <h1 className={styles.pageTitle}>샘플</h1>
+      <p className={styles.pageLead}>실험 기록이 나온 원래 화면입니다. 각 샘플은 원래 레이아웃으로 열립니다.</p>
+      <ul className={styles.grid}>
         {samples.map((s) => (
           <li key={s.name}>
-            <Card variant="outlined" sx={{ height: '100%' }}>
-              <CardActionArea component={Link} href={s.href} sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>
-                    {s.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {s.description}
-                  </Typography>
-                </CardContent>
-              </CardActionArea>
+            <Card
+              footer={
+                <Button variant="secondary" size="sm" href={s.href}>
+                  화면 열기
+                </Button>
+              }
+            >
+              <h2 className={styles.cardTitle}>{s.title}</h2>
+              <p className={styles.cardText}>{s.description}</p>
+              <p className={styles.meta} style={{ margin: '12px 0 4px' }}>
+                관련 실험
+              </p>
+              <ul className={styles.navList}>
+                {s.experiments.map((e) => (
+                  <li key={e.slug}>
+                    <Link href={`/lab/${e.slug}`} className={styles.navLink}>
+                      {e.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </Card>
           </li>
         ))}
-      </Box>
-    </Box>
+      </ul>
+    </div>
   );
 }
