@@ -1,0 +1,48 @@
+/* --eds-* 시맨틱 변수만 쓴다 */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px 0;
+  border-bottom: 1px solid var(--eds-color-border-default);
+  background: var(--eds-color-bg-surface);
+  font-family: var(--eds-font-family-base);
+}
+.title {
+  font-weight: 700;
+  color: var(--eds-color-text-primary);
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tab {
+  display: inline-block;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--eds-color-text-secondary);
+  text-decoration: none;
+}
+.tab:hover {
+  color: var(--eds-color-text-primary);
+}
+.tab[aria-current='page'] {
+  border-bottom-color: var(--eds-color-action-primary-bg);
+  color: var(--eds-color-text-primary);
+  font-weight: 600;
+}
+.tab:focus-visible,
+.exp:focus-visible {
+  outline: 2px solid var(--eds-color-border-focus);
+  outline-offset: 2px;
+}
+.exp {
+  margin-left: auto;
+  padding: 8px 0;
+  color: var(--eds-color-text-link);
+}

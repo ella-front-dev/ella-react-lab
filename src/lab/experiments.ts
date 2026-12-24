@@ -109,7 +109,7 @@ export const experiments: Experiment[] = [
     summary:
       '19초 걸리던 4단 중첩 서식 화면을 세 번에 걸쳐 풀었다. (1) 렌더링 기법으로 버티기 → (2) 가상화 없이 어디까지 버티는지 확인 → (3) 트리 구조로 다시 설계(최종)',
     date: '2025-11-25',
-    sampleHref: '/samples/backoffice/about',
+    sampleHref: '/samples/backoffice',
     steps: [
       {
         title: '(1) 렌더링 기법으로 버티기',
