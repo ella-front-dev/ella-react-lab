@@ -316,3 +316,16 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* 같은 줄의 카드 높이를 맞추고, 버튼(footer)은 카드 아래쪽에 붙인다 */
+.grid > li {
+  display: flex;
+}
+.grid > li > :global(.eds-card) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.grid > li > :global(.eds-card) > :global(.eds-card__body) {
+  flex: 1;
+}
