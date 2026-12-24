@@ -11,7 +11,7 @@ import { DEFAULT_LAB_THEME as DEFAULT_THEME, LAB_THEME_KEY as KEY, LAB_THEMES as
  * 선택은 이 브라우저에만 저장한다 (저장값이 없거나 저장소를 못 쓰면 기본 teal). 첫 화면은 레이아웃의 labThemeInitScript가 미리 적용한다
  */
 
-export default function LabThemeSwitch() {
+export default function LabThemeSwitch({ className }: { className?: string }) {
   // 서버 렌더와 첫 렌더를 맞추려고 기본값으로 시작하고, 마운트 뒤 초기 스크립트가 정한 값을 읽는다
   const [theme, setTheme] = useState<string>(DEFAULT_THEME);
 
@@ -31,7 +31,7 @@ export default function LabThemeSwitch() {
   };
 
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+    <div className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, color: 'var(--eds-color-text-secondary)' }}>
         테마
         <select

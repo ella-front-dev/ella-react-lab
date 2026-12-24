@@ -42,6 +42,11 @@
   margin-left: auto;
 }
 
+/* 메뉴와 테마 전환 양쪽에 auto를 줘서 메뉴가 로고와 테마 전환 사이 가운데에 온다 (Vue 연습장과 같다) */
+.headerTheme {
+  margin-left: auto;
+}
+
 .tab {
   display: flex;
   align-items: center;

@@ -109,7 +109,7 @@ export default function LabShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <LabThemeSwitch />
+        <LabThemeSwitch className={styles.headerTheme} />
       </header>
 
       <Overlay open={drawerOpen} onClose={() => setDrawerOpen(false)}>
