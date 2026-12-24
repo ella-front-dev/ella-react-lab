@@ -1,31 +1,26 @@
-import React, { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { BodySection } from './body-section';
-import { MobileWebBottomBar } from './bottom-bar';
-import { Contents } from './contents';
+import styles from './mobile-web.module.css';
 
 interface MobileWebPageLayoutProps {
-  /** 페이지 타이틀 */
+  /** 본문 위 제목. 없으면 그리지 않는다 */
   pageTitle?: string;
-  /** BottomBar 표시 여부 (기본값: true) */
-  isBottomBar?: boolean;
-  /** 커스텀 BottomBar (기본값: <MobileWebBottomBar />) */
+  /** 화면 아래에 붙는 버튼 영역 */
   bottomBar?: ReactNode;
   children: ReactNode;
 }
 
-export const MobileWebPageLayout = ({
-  pageTitle = '',
-  isBottomBar = true,
-  bottomBar = <MobileWebBottomBar />,
-  children,
-}: MobileWebPageLayoutProps) => {
-  return (
-    <>
-      <BodySection>
-        <Contents title={pageTitle}>{children}</Contents>
-      </BodySection>
-      {isBottomBar && bottomBar}
-    </>
-  );
-};
+export const MobileWebPageLayout = ({ pageTitle, bottomBar, children }: MobileWebPageLayoutProps) => (
+  <>
+    <main className={styles.contents}>
+      {pageTitle && <h2 className={styles['page-title']}>{pageTitle}</h2>}
+      {children}
+    </main>
+    {bottomBar && <div className={styles['bottom-bar']}>{bottomBar}</div>}
+  </>
+);
+
+/** 모바일 폭으로 가운데 정렬되는 바깥 틀 */
+export const MobileWebWrap = ({ children }: { children: ReactNode }) => (
+  <div className={styles.wrap}>{children}</div>
+);

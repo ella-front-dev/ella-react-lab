@@ -9,6 +9,9 @@ const methodMap = {
   delete: http.delete
 };
 
+/** 핸들러에 넘기는 요청: MSW 요청 정보 + 파싱한 body */
+export type MockRequest = { request: Request; params: Record<string, unknown>; body: unknown };
+
 interface IMockHandlerOptions {
   method?: Method;
   path: string;
@@ -17,7 +20,7 @@ interface IMockHandlerOptions {
   status?: number;
   delayMs?: number;
   log?: boolean;
-  resolver?: (body: any, req: Request) => any;
+  resolver?: (body: unknown, req: Request) => unknown;
 }
 
 /**
@@ -44,7 +47,7 @@ export const createMockHandler = ({
     }
 
     // Request body 파싱
-    let body: any | null = null;
+    let body: unknown = null;
     if (method === 'post') {
       try {
         body = await req.request.json();
@@ -54,7 +57,7 @@ export const createMockHandler = ({
     }
     const parsedReq = { ...req, body };
 
-    const result = typeof response === 'function' ? await response(parsedReq) : response;
+    const result = typeof response === 'function' ? await (response as (req: MockRequest) => unknown)(parsedReq) : response;
 
     return HttpResponse.json(result, { status });
   });

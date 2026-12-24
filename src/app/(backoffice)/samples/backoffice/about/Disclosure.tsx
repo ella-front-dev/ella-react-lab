@@ -31,11 +31,9 @@ export default function Disclosure({
           <span className={styles.chevron} aria-hidden="true">{open ? '▲' : '▼'}</span>
         </button>
       </h3>
-      {open && (
-        <div id={panelId} className={styles.disclosurePanel}>
-          {children}
-        </div>
-      )}
+      <div id={panelId} className={styles.disclosurePanel} hidden={!open}>
+        {children}
+      </div>
     </section>
   );
 }

@@ -1,21 +1,19 @@
 import type { Metadata } from 'next';
 
-import classNames from 'classnames/bind';
-import styles from 'sample-lib-design-system/layout/tablet-pc';
+import { App } from '@ella-ds/react';
 
-import 'sample-lib-design-system/core-styles';
+import '@ella-ds/tokens/themes/teal.css';
+import '@ella-ds/css/index.css';
+
 import { Providers } from '@/components/context/providers';
-import { DebugToolPanel } from '@/components/dev/debug-tool';
-import { GtmIframeLoader } from '@/components/dev/gtm-iframe';
 import SampleBackLink from '@/components/lab/SampleBackLink';
 import { MobileWebHeader } from '@/components/layout/mobile-web/header';
-import { APP_ENV, MSW_ENABLED } from '@/constants/environments';
-
-const cx = classNames.bind(styles);
+import { MobileWebWrap } from '@/components/layout/mobile-web/page-layout';
+import { MSW_ENABLED } from '@/constants/environments';
 
 export const metadata: Metadata = {
-  title: '샘플 앱 (Demo)',
-  description: '설명',
+  title: '기업 탐색 샘플',
+  description: '문의 목록 조회와 신규 질의 등록 모바일 웹 샘플',
   formatDetection: {
     telephone: false,
     date: false,
@@ -31,18 +29,18 @@ export default function CompanySearchLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body className={APP_ENV === 'prd' ? '' : 'stg'}>
-        <GtmIframeLoader />
+    <html lang="ko" data-mode="light">
+      <body>
         <Providers enableMocking={MSW_ENABLED}>
-          <div className={cx('wrap', 'tablet-pc')} id="wrap" style={{ transition: 'transform 0.25s ease-out' }}>
-            {/* wrap은 height:100% 플렉스 열이라 링크를 바깥에 두면 높이가 넘친다. sticky 헤더 위 첫 줄로 둔다 */}
-            <SampleBackLink />
-            <MobileWebHeader />
-            {children}
-          </div>
+          <App theme="teal">
+            {/* 모바일 폭 틀. PC에서는 가운데 정렬된다 */}
+            <MobileWebWrap>
+              <SampleBackLink />
+              <MobileWebHeader title="기업 탐색" />
+              {children}
+            </MobileWebWrap>
+          </App>
         </Providers>
-        <DebugToolPanel />
       </body>
     </html>
   );

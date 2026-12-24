@@ -1,28 +1,25 @@
 'use client';
 
-import { Button, useModalState } from 'sample-lib-design-system';
+import { useState } from 'react';
 
-import { MobileWebBottomBar } from '@/components/layout/mobile-web/bottom-bar';
+import { Button } from '@ella-ds/react';
+
 import { MobileWebPageLayout } from '@/components/layout/mobile-web/page-layout';
 import CompanySearch from '@/page-components/mobile-web/company-search';
 
 export default function CompanySearchPage() {
-  const { isOpen: isRegisterOpen, openModal: openRegisterModal, closeModal: closeRegisterModal } = useModalState();
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   return (
     <MobileWebPageLayout
       pageTitle="기업 탐색 샘플"
       bottomBar={
-        <MobileWebBottomBar
-          rightContent={
-            <Button variant="primary" appearance="filled" size="medium" width="full" onClick={openRegisterModal}>
-              신규질의 등록
-            </Button>
-          }
-        />
+        <Button variant="primary" size="lg" fullWidth onClick={() => setIsRegisterOpen(true)}>
+          신규질의 등록
+        </Button>
       }
     >
-      <CompanySearch isRegisterOpen={isRegisterOpen} onRegisterClose={closeRegisterModal} />
+      <CompanySearch isRegisterOpen={isRegisterOpen} onRegisterClose={() => setIsRegisterOpen(false)} />
     </MobileWebPageLayout>
   );
 }

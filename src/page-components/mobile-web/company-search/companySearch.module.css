@@ -1,0 +1,199 @@
+/* 기업 탐색 화면. 색은 --eds-* 시맨틱 변수만 쓴다 */
+.wrapper {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.search-section,
+.list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--eds-size-card-padding);
+  background: var(--eds-color-bg-surface);
+  border: 1px solid var(--eds-color-border-default);
+  border-radius: var(--eds-radius-card);
+}
+
+.list-section {
+  flex: 1;
+  min-height: 0;
+}
+
+.period {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.period-legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-size: var(--eds-size-control-sm-font-size);
+  font-weight: 600;
+  color: var(--eds-color-text-primary);
+}
+
+.period-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.period-dash {
+  color: var(--eds-color-text-secondary);
+}
+
+.button-group {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.5rem;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.list-total {
+  color: var(--eds-color-text-secondary);
+}
+
+.list-total-count {
+  color: var(--eds-color-text-link);
+}
+
+.list-scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.list-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 0;
+  color: var(--eds-color-text-secondary);
+}
+
+.list-item {
+  padding: 0;
+}
+
+.item-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.875rem 2rem 0.875rem 0;
+  font: inherit;
+  text-align: left;
+  color: var(--eds-color-text-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.item-button:hover {
+  background: var(--eds-color-bg-subtle);
+}
+
+.item-button:focus-visible {
+  outline: 2px solid var(--eds-color-border-focus);
+  outline-offset: -2px;
+}
+
+.item-title {
+  font-weight: 600;
+}
+
+.item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: var(--eds-size-control-sm-font-size);
+  color: var(--eds-color-text-secondary);
+}
+
+.item-meta-label {
+  margin-right: 0.25rem;
+  color: var(--eds-color-text-disabled);
+}
+
+.item-arrow {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  color: var(--eds-color-text-secondary);
+}
+
+/* ── 팝업 공통 ── */
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dialog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialog-section + .dialog-section {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--eds-color-border-default);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--eds-color-text-primary);
+}
+
+.required {
+  margin-right: 0.25rem;
+  color: var(--eds-color-feedback-danger-text);
+}
+
+.resident {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.resident-dash {
+  padding-bottom: 0.5rem;
+  color: var(--eds-color-text-secondary);
+}
+
+.footer {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.footer > * {
+  flex: 1;
+}

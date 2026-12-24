@@ -1,5 +1,4 @@
-import { AxiosRequestConfig } from 'axios';
-import { HttpClientAxios } from 'sample-lib-api';
+import axios, { type AxiosRequestConfig } from 'axios';
 
 import type {
   CompanySearchInquiryListParams,
@@ -35,8 +34,11 @@ export const getInquiryList = async (
   params: CompanySearchInquiryListParams,
   axiosConfig: AxiosRequestConfig = {}
 ): Promise<CompanySearchInquiryListResponse> => {
-  const httpClient = new HttpClientAxios({ baseURL: API_BASE_URL, ...axiosConfig });
-  const res = await httpClient.api.get<ResponseDto<CompanySearchInquiryListResponse>>(BASE, { params });
+  const res = await axios.get<ResponseDto<CompanySearchInquiryListResponse>>(BASE, {
+    baseURL: API_BASE_URL,
+    ...axiosConfig,
+    params
+  });
 
   return unwrap(res);
 };
@@ -49,8 +51,11 @@ export const createInquiry = async (
   body: CompanySearchInquiryRegisterRequest,
   axiosConfig: AxiosRequestConfig = {}
 ): Promise<CompanySearchInquiryRegisterResponse> => {
-  const httpClient = new HttpClientAxios({ baseURL: API_BASE_URL, ...axiosConfig });
-  const res = await httpClient.api.post<ResponseDto<CompanySearchInquiryRegisterResponse>>(BASE, { ...body });
+  const res = await axios.post<ResponseDto<CompanySearchInquiryRegisterResponse>>(
+    BASE,
+    { ...body },
+    { baseURL: API_BASE_URL, ...axiosConfig }
+  );
 
   return unwrap(res);
 };
