@@ -5,3 +5,7 @@ allowBuilds:
   msw: false
   sharp: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@ella-ds/css@0.2.0'
+  - '@ella-ds/react@0.2.0'
+  - '@ella-ds/tokens@0.2.0'

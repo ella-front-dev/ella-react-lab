@@ -13,9 +13,9 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@ella-ds/css": "file:.ds-packs\\ella-ds-css.tgz",
-    "@ella-ds/react": "file:.ds-packs\\ella-ds-react.tgz",
-    "@ella-ds/tokens": "file:.ds-packs\\ella-ds-tokens.tgz",
+    "@ella-ds/css": "^0.2.0",
+    "@ella-ds/react": "^0.2.0",
+    "@ella-ds/tokens": "^0.2.0",
     "@tanstack/react-query": "^5.95.2",
     "axios": "^1.12.2",
     "dayjs": "^1.11.18",

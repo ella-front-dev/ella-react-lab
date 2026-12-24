@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@ella-ds/css':
-        specifier: file:.ds-packs\ella-ds-css.tgz
-        version: file:.ds-packs/ella-ds-css.tgz
+        specifier: ^0.2.0
+        version: 0.2.0
       '@ella-ds/react':
-        specifier: file:.ds-packs\ella-ds-react.tgz
-        version: file:.ds-packs/ella-ds-react.tgz(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        specifier: ^0.2.0
+        version: 0.2.0(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@ella-ds/tokens':
-        specifier: file:.ds-packs\ella-ds-tokens.tgz
-        version: file:.ds-packs/ella-ds-tokens.tgz
+        specifier: ^0.2.0
+        version: 0.2.0
       '@tanstack/react-query':
         specifier: ^5.95.2
         version: 5.108.9(@types/react@19.3.4)(react@19.1.0)
@@ -96,20 +96,17 @@ packages:
     resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
-  '@ella-ds/css@file:.ds-packs/ella-ds-css.tgz':
-    resolution: {integrity: sha512-8fl8PBhzapiiA/coa/vo1gaCUOjtoa+CIcTZRkRIEUrsVSsIFp1EvS/gYF+dWumU2I3rbrIRXX02ByDFdP1KoA==, tarball: file:.ds-packs/ella-ds-css.tgz}
-    version: 0.2.0-dev
+  '@ella-ds/css@0.2.0':
+    resolution: {integrity: sha512-d1q1LM5zpyWSiw0In3I2DD14R2eTIPQANm7DsGVn1TeaT+FHWnTuMS+BKASTM9fce9PG7NiqKEAD0SEZKL0vsA==}
 
-  '@ella-ds/react@file:.ds-packs/ella-ds-react.tgz':
-    resolution: {integrity: sha512-eRyrIVy2UA8a3w3mXCKA/dKQxuNw4xwRy2/dPBjS5e9DTtUWSaLyxy9hyqEmzRwJsI7/jAXX8bcBCYEljPRk0A==, tarball: file:.ds-packs/ella-ds-react.tgz}
-    version: 0.2.0-dev
+  '@ella-ds/react@0.2.0':
+    resolution: {integrity: sha512-ywFJ3UprUuVPOspUhhZ5i4Aw8D21cJZl2pmvwlAuPt6HNIauGyczoQZOzEZx9oNhrZo1yTsGBriW9yI2zxonxA==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
 
-  '@ella-ds/tokens@file:.ds-packs/ella-ds-tokens.tgz':
-    resolution: {integrity: sha512-bc/PBRdfRvqIJdYwNnda4E/RpBgrqES4MSd5VCZ6yHXTMkNy49pbiASlfs2RHCXesTYFa5PrSSajKSoTLzgOGA==, tarball: file:.ds-packs/ella-ds-tokens.tgz}
-    version: 0.2.0-dev
+  '@ella-ds/tokens@0.2.0':
+    resolution: {integrity: sha512-XeKSlBf60lO9Xpxn5DT03I1P2NJ0/pRq+NPUXdSVuEiUg7LlAxpA+Fdh21tJsxmMpAjVrRwSyUmSU6hnRhH+3A==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -2197,14 +2194,14 @@ snapshots:
   '@babel/runtime@7.29.20':
     optional: true
 
-  '@ella-ds/css@file:.ds-packs/ella-ds-css.tgz': {}
+  '@ella-ds/css@0.2.0': {}
 
-  '@ella-ds/react@file:.ds-packs/ella-ds-react.tgz(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+  '@ella-ds/react@0.2.0(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
     dependencies:
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
 
-  '@ella-ds/tokens@file:.ds-packs/ella-ds-tokens.tgz': {}
+  '@ella-ds/tokens@0.2.0': {}
 
   '@emnapi/runtime@1.11.3':
     dependencies:
