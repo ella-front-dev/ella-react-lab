@@ -27,7 +27,7 @@ export default function AboutPage() {
             <Badge variant="info">Next.js 15</Badge>
             <Badge variant="info">React 19</Badge>
             <Badge variant="info">TypeScript</Badge>
-            <Badge variant="success">@ella-ds/react (teal)</Badge>
+            <Badge variant="success">@ella-ds/react (ella·teal)</Badge>
             <Badge variant="neutral">Material-UI v7 (초기, 제거됨)</Badge>
             <Badge variant="success">React Hook Form</Badge>
             <Badge variant="neutral">Axios</Badge>

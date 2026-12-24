@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 
 import { Button, Overlay } from '@ella-ds/react';
 
+import LabThemeSwitch from './LabThemeSwitch';
 import styles from './lab.module.css';
 
 import { categories, experiments, records } from '@/lab/experiments';
@@ -108,6 +109,7 @@ export default function LabShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
+        <LabThemeSwitch />
       </header>
 
       <Overlay open={drawerOpen} onClose={() => setDrawerOpen(false)}>
