@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { Badge, Button, Card, DateInput, Input } from '@ella-ds/react';
+import { Badge, Button, Card, DateRangePicker, Input } from '@ella-ds/react';
 import dayjs from 'dayjs';
 import { Control, FieldErrors, useFieldArray, Controller, useWatch, UseFormGetValues, UseFormSetValue } from 'react-hook-form';
 
@@ -74,13 +74,6 @@ return value;
     return new Date();
   };
 
-  // 무제한 날짜 감지 유틸 (9999년 기준)
-  const isInfiniteDate = (value: Date | string): boolean => {
-    const date = normalizeDate(value);
-
-    return date.getFullYear() >= 9999;
-  };
-
   // 그룹 생성시 기본 날짜 설정
   useEffect(() => {
     const currentGroup = getValues(`groups.${groupIndex}`);
@@ -91,8 +84,8 @@ return value;
       setValue(`groups.${groupIndex}.startDate`, today);
     }
     
-    if (!currentGroup?.endDate) {
-      setValue(`groups.${groupIndex}.endDate`, '9999-12-31T23:59:59'); // 무제한은 최대 날짜로 설정
+    if (currentGroup?.endDate === undefined || currentGroup?.endDate === '') {
+      setValue(`groups.${groupIndex}.endDate`, null); // 무기한은 null (9999-12-31 같은 가짜 날짜를 쓰지 않는다)
     }
   }, [groupIndex, getValues, setValue]);
 
@@ -109,23 +102,6 @@ return value;
     // 특정 그룹의 컴포넌트들만 가져오기
     const groupComponents = getValues(`groups.${groupIndex}.components`);
     console.log('Group components:', groupComponents);
-  };
-
-  // 9999년 날짜 테스트 함수
-  const test9999Date = () => {
-    const test9999 = new Date('9999-12-31T23:59:59');
-    const dayjs9999 = dayjs('9999-12-31');
-    
-    console.log('=== 9999년 날짜 테스트 ===');
-    console.log('JavaScript Date:', test9999);
-    console.log('Date valid:', !isNaN(test9999.getTime()));
-    console.log('dayjs object:', dayjs9999);
-    console.log('dayjs valid:', dayjs9999.isValid());
-    console.log('dayjs format:', dayjs9999.format('YYYY-MM-DD'));
-    
-    // 그룹 종료일을 9999년으로 설정
-    setValue(`groups.${groupIndex}.endDate`, '9999-12-31T23:59:59');
-    console.log('그룹 종료일을 9999년으로 설정완료');
   };
 
   const addComponent = () => {
@@ -164,8 +140,9 @@ return value;
   const groupError = errors?.groups?.[groupIndex];
 
   // DateInput은 YYYY-MM-DD 문자열을 주고받는다. 폼 값(Date | string)은 그대로 두고 화면에서만 바꾼다
-  const toInputDate = (value: Date | string | undefined, fallback: string) =>
-    value ? dayjs(normalizeDate(value)).format('YYYY-MM-DD') : fallback;
+  const toInputDate = (value: Date | string | undefined) => (value ? dayjs(normalizeDate(value)).format('YYYY-MM-DD') : '');
+
+  const [startDate, endDate] = useWatch({ control, name: [`groups.${groupIndex}.startDate`, `groups.${groupIndex}.endDate`] });
 
   const detailsId = `group-${groupIndex}-details`;
 
@@ -250,47 +227,20 @@ return value;
 
       {/* 그룹별 날짜 설정 */}
       <div className={styles.dates}>
-        <Controller
-          name={`groups.${groupIndex}.startDate`}
-          control={control}
-          render={({ field }) => (
-            <DateInput
-              label="시작일"
-              size="sm"
-              name={field.name}
-              ref={field.ref}
-              onBlur={field.onBlur}
-              value={toInputDate(field.value, dayjs().format('YYYY-MM-DD'))}
-              onChange={(e) => {
-                field.onChange(e.target.value ? new Date(e.target.value) : new Date());
-              }}
-              min="1000-01-01"
-              max="9999-12-31"
-              errorMessage={groupError?.startDate?.message}
-            />
-          )}
-        />
-
-        <Controller
-          name={`groups.${groupIndex}.endDate`}
-          control={control}
-          render={({ field }) => (
-            <DateInput
-              label="종료일"
-              size="sm"
-              name={field.name}
-              ref={field.ref}
-              onBlur={field.onBlur}
-              value={toInputDate(field.value, '9999-12-31')}
-              onChange={(e) => {
-                field.onChange(e.target.value ? new Date(e.target.value) : new Date('9999-12-31'));
-              }}
-              min="1000-01-01"
-              max="9999-12-31"
-              errorMessage={groupError?.endDate?.message}
-              helperText={isInfiniteDate(field.value) ? '무제한으로 설정됨' : undefined}
-            />
-          )}
+        {/* 달력 하나에서 시작일 → 종료일 순서로 고른다. 무기한이면 종료일이 null */}
+        <DateRangePicker
+          label="기간"
+          size="sm"
+          allowIndefinite
+          value={{ start: toInputDate(startDate), end: endDate === null ? null : toInputDate(endDate) }}
+          onValueChange={({ start, end }) => {
+            // 예전처럼 시작일을 비우면 오늘로 되돌린다 (시작일은 늘 있어야 한다)
+            setValue(`groups.${groupIndex}.startDate`, start ? new Date(start) : new Date(), { shouldDirty: true });
+            setValue(`groups.${groupIndex}.endDate`, end === null ? null : end ? new Date(end) : '', { shouldDirty: true });
+          }}
+          errorMessage={groupError?.startDate?.message || groupError?.endDate?.message}
+          startName={`groups.${groupIndex}.startDate`}
+          endName={`groups.${groupIndex}.endDate`}
         />
       </div>
 
@@ -327,11 +277,6 @@ return value;
             {/* getValues() 사용 예시 버튼 */}
             <Button type="button" variant="ghost" size="sm" onClick={handleGetDateValues}>
               날짜 정보 확인
-            </Button>
-
-            {/* 9999년 테스트 버튼 */}
-            <Button type="button" variant="ghost" size="sm" onClick={test9999Date}>
-              9999년 테스트
             </Button>
           </div>
 

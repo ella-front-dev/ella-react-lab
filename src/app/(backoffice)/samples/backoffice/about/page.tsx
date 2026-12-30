@@ -1,8 +1,7 @@
 'use client';
 
-import { Badge } from '@ella-ds/react';
+import { Badge, Disclosure } from '@ella-ds/react';
 
-import Disclosure from './Disclosure';
 import styles from './about.module.css';
 
 export default function AboutPage() {
@@ -44,7 +43,7 @@ export default function AboutPage() {
           </h2>
 
           {/* Back Office 히스토리 */}
-          <Disclosure title="Back Office - 대량 서식 데이터 관리" defaultOpen>
+          <Disclosure headingLevel={3} title="Back Office - 대량 서식 데이터 관리" defaultOpen>
               <div className={styles.stack}>
                 <h4 className={styles.h4}>
                   주요 목적
@@ -93,7 +92,7 @@ export default function AboutPage() {
             </Disclosure>
 
           {/* Large Form 히스토리 */}
-          <Disclosure title="Large Form - 대규모 폼 성능 최적화">
+          <Disclosure headingLevel={3} title="Large Form - 대규모 폼 성능 최적화">
               <div className={styles.stack}>
                 <h4 className={styles.h4}>
                   주요 목적
@@ -133,7 +132,7 @@ export default function AboutPage() {
             </Disclosure>
 
           {/* Template Editor 히스토리 */}
-          <Disclosure title="Template Editor - 서식 템플릿 구조 설계">
+          <Disclosure headingLevel={3} title="Template Editor - 서식 템플릿 구조 설계">
               <div className={styles.stack}>
                 <h4 className={styles.h4}>
                   주요 목적
@@ -182,7 +181,7 @@ export default function AboutPage() {
             </Disclosure>
 
           {/* Common Code 히스토리 */}
-          <Disclosure title="Common Code - 공통 코드 시스템">
+          <Disclosure headingLevel={3} title="Common Code - 공통 코드 시스템">
               <div className={styles.stack}>
                 <h4 className={styles.h4}>
                   주요 목적
@@ -234,7 +233,7 @@ export default function AboutPage() {
             </Disclosure>
 
           {/* Search 페이지 히스토리 */}
-          <Disclosure title="Search - 검색 & 엑셀 다운로드">
+          <Disclosure headingLevel={3} title="Search - 검색 & 엑셀 다운로드">
               <div className={styles.stack}>
                 <h4 className={styles.h4}>
                   주요 목적
@@ -315,7 +314,7 @@ export default function AboutPage() {
             Critical Performance Issues
           </h2>
 
-          <Disclosure title="대량 데이터 렌더링 성능 문제">
+          <Disclosure headingLevel={3} title="대량 데이터 렌더링 성능 문제">
               <div className={styles.stack}>
                 <h4 className={`${styles.h4} ${styles.toneDanger}`}>
                   이슈: 서식 수정 페이지 로딩 지연
@@ -506,7 +505,7 @@ export default function AboutPage() {
             </Disclosure>
 
           {/* Validation 이슈 */}
-          <Disclosure title="React Hook Form + Zod 검증 오류">
+          <Disclosure headingLevel={3} title="React Hook Form + Zod 검증 오류">
               <div className={styles.stack}>
                 <h4 className={`${styles.h4} ${styles.toneDanger}`}>
                   이슈: Zod Validation이 View에서 감지되지 않음
@@ -565,7 +564,7 @@ export default function AboutPage() {
             </Disclosure>
 
           {/* 날짜 이슈 */}
-          <Disclosure title="MUI DatePicker 무한 날짜(9999.12.31) 에러">
+          <Disclosure headingLevel={3} title="MUI DatePicker 무한 날짜(9999.12.31) 에러">
               <div className={styles.stack}>
                 <h4 className={`${styles.h4} ${styles.toneDanger}`}>
                   이슈: 9999.12.31을 Infinity 날짜로 사용 시 에러 발생

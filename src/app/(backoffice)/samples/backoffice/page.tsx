@@ -69,7 +69,7 @@ const generateMockData = (): FormData => {
       code: `GROUP_${String(groupIndex + 1).padStart(3, '0')}`,
       name: `${groupCategories[groupIndex]} 평가`,
       startDate: new Date('2024-01-01'),
-      endDate: '2099-12-31T23:59:59',
+      endDate: null, // 무기한
       components
     });
   }
@@ -167,11 +167,11 @@ export default function BackofficePage({
       code: `GROUP_${nextSeq.toString().padStart(3, '0')}`,
       name: '',
       startDate: today,
-      endDate: '9999-12-31T23:59:59', // 무제한을 안전한 최대 날짜로 처리
+      endDate: null, // 무기한은 null
       components: []
     });
     
-    console.log(`🔢 새 그룹 추가 - 순번: ${nextSeq}, 기간: ${today.toLocaleDateString()} ~ 2099-12-31`);
+    console.log(`🔢 새 그룹 추가 - 순번: ${nextSeq}, 기간: ${today.toLocaleDateString()} ~ 무기한`);
   };
 
   // 폼 초기화 (테스트용)

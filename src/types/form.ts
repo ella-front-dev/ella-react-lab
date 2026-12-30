@@ -26,7 +26,7 @@ export interface GroupData {
   code: string; // 그룹 코드
   name: string;
   startDate: Date | string;
-  endDate: Date | string;
+  endDate: Date | string | null; // null은 무기한
   components: ComponentData[];
 }
 
